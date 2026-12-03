@@ -65,12 +65,11 @@ export function Telegramme() {
         </div>
         <div className="fg-telegramme-message">
           {TELEGRAMME.lignes.map((ligne, i) => (
-            <p key={ligne} style={{ ['--r' as string]: `${[0, -0.6, 0.4, 0, -0.6, 0.4][i % 6]}deg`, animationDelay: `${0.35 + i * 0.22}s` }}>{ligne}</p>
+            <p key={ligne} style={{ ['--r' as string]: `${[0, -0.6, 0.4, 0, -0.6, 0.4, 0][i % 7]}deg`, animationDelay: `${0.35 + i * 0.22}s` }}>{ligne}</p>
           ))}
         </div>
         <p className="fg-telegramme-signature">{TELEGRAMME.signature}</p>
         <div className="fg-filet filet-bas" />
-        <p className="fg-telegramme-pied">Réponse payée : néant · Remis le 13 nov. 1905</p>
         {pose && <img className="fg-cachet pose" src={base('img/figma/cachet-rh.svg')} alt="Cachet de cire Houdin" />}
       </article>
       <button className="fg-bouton sombre" onClick={accepter} disabled={pose}>Accepter la mission</button>

@@ -226,15 +226,16 @@ export const CITATION_HOUDIN = '« Le magicien est un acteur qui joue le rôle d
 export const TELEGRAMME = {
   origine: 'BLOIS',
   numero: '501',
-  mots: '31',
+  mots: '22',
   depose: '13 NOV. 1905 — 9 H 41',
   lignes: [
-    'DOSSIER HOUDIN ROUVERT STOP',
+    'DOSSIER HOUDIN ROUVERT',
     'LA DERNIÈRE ILLUSION N’A JAMAIS',
-    'ÉTÉ PRÉSENTÉE STOP',
-    'SIX FRAGMENTS DISPERSÉS DANS BLOIS STOP',
-    'VOTRE CONCOURS EST REQUIS STOP',
-    'RENDEZ-VOUS ESCALIER DENIS-PAPIN STOP',
+    'ÉTÉ PRÉSENTÉE',
+    'SIX FRAGMENTS',
+    'DISPERSÉS DANS BLOIS',
+    'VOTRE CONCOURS EST REQUIS',
+    'RENDEZ-VOUS ESCALIER DENIS-PAPIN',
   ],
   signature: 'Le Bureau des archives — Blois',
 }
