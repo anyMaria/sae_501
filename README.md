@@ -43,7 +43,7 @@ ou état de progression, et de tout réinitialiser. La progression est enregistr
 
 ## Mise en ligne
 
-Le workflow `.github/workflows/deploy.yml` publie `dist/` sur GitHub Pages à chaque push sur `main`
+Le workflow `.github/workflows/deploy.yml` publie `dist/` sur GitHub Pages à chaque push sur `main` (et sur la branche de travail `claude/project-thread-ne2n1a`)
 (réglage à faire une fois : *Settings → Pages → Source : GitHub Actions*). La caméra et la géolocalisation exigent HTTPS, ce que Pages fournit.
 
 ## Technique
