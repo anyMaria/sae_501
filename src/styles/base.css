@@ -1,0 +1,112 @@
+:root {
+  /* Couleurs du kit « Archives » */
+  --papier-fond: #f1ebdd;
+  --papier-clair: #f8f4ea;
+  --papier-kraft: #d9c6a3;
+  --papier-plan: #e8e0cc;
+  --encre: #23211d;
+  --encre-douce: #6b655a;
+  --encre-filet: #cfc6b3;
+  --bleu: #3f6497;
+  --bleu-pale: #dce6ec;
+  --rouge: #c0392b;
+  --rouge-cire: #8e2a20;
+  --rouge-cire-clair: #d9584a;
+  --rose-pale: #f2c9c4;
+  --orange: #d9713a;
+  --moutarde: #e8c66a;
+  --camera: #26221e;
+  --cuir: #5a3a26;
+  --cuir-fonce: #3e271a;
+  --ficelle: #8c7a5b;
+
+  --serif: 'Instrument Serif', 'Times New Roman', serif;
+  --condense: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --machine: 'Courier Prime', 'Courier New', monospace;
+  --manuscrit: 'Nothing You Could Do', cursive;
+  --signature: 'Homemade Apple', cursive;
+
+  --ombre-posee: 0 1px 2px rgba(60, 45, 25, 0.12), 0 6px 14px rgba(60, 45, 25, 0.18);
+  --ombre-soulevee: 0 2px 3px rgba(60, 45, 25, 0.12), 0 12px 24px rgba(60, 45, 25, 0.24);
+  --ease-papier: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+html, body, #root { height: 100%; }
+body {
+  background: #2b2622;
+  color: var(--encre);
+  font-family: var(--machine);
+  font-size: 14.5px;
+  line-height: 1.5;
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+img { display: block; max-width: 100%; user-select: none; -webkit-user-drag: none; }
+
+/* ——— Le « téléphone » : plein écran sur mobile, colonne centrée sur ordinateur ——— */
+.appareil {
+  position: relative;
+  margin: 0 auto;
+  width: 100%;
+  height: 100dvh;
+  background: var(--papier-fond);
+  overflow: hidden;
+  isolation: isolate;
+}
+@media (min-width: 560px) {
+  body { background: radial-gradient(circle at 50% 30%, #3a332c, #1f1b18 70%); }
+  /* sur ordinateur : un téléphone 390 × 844 réduit pour tenir dans la fenêtre (échelle réglée par App.tsx) */
+  .appareil {
+    position: fixed; left: 50%; top: 50%; width: 390px; height: 844px;
+    transform: translate(-50%, -50%) scale(var(--echelle, 1));
+    border-radius: 36px;
+    box-shadow: 0 0 0 10px #151311, 0 0 0 11px #4a423a, 0 30px 80px rgba(0, 0, 0, 0.6);
+  }
+}
+
+/* ——— Matière papier : texture + vignettage au-dessus de tout ——— */
+.matiere {
+  position: absolute; inset: 0; z-index: 90; pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, transparent 58%, rgba(107, 78, 42, 0.16) 100%),
+    url('../assets/texture-papier.jpg') center / 520px;
+  mix-blend-mode: multiply;
+  opacity: 0.9;
+}
+.matiere.sombre { opacity: 0.35; }
+
+/* ——— Typographie du kit ——— */
+.titre-xl { font-family: var(--serif); font-size: 50px; line-height: 1; letter-spacing: -0.01em; font-weight: 400; }
+.titre-l { font-family: var(--serif); font-size: 36px; line-height: 1.04; letter-spacing: -0.01em; font-weight: 400; }
+.titre-m { font-family: var(--serif); font-size: 27px; line-height: 1.1; font-weight: 400; }
+.titre-i { font-family: var(--serif); font-style: italic; font-size: 23px; line-height: 1.2; font-weight: 400; }
+.titre-xl em, .titre-l em, .titre-m em { font-style: italic; }
+.label { font-family: var(--condense); font-weight: 600; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; line-height: 1; }
+.donnee { font-family: var(--machine); font-size: 12px; line-height: 1.3; letter-spacing: 0.02em; color: var(--encre-douce); }
+.manuscrit { font-family: var(--manuscrit); font-size: 17px; line-height: 1.35; }
+.signature { font-family: var(--signature); font-size: 20px; }
+.grave { /* imprimé en creux */
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55), 0 -0.5px 0 rgba(0, 0, 0, 0.18);
+}
+
+/* ——— Écrans : entrée papier (fondu + léger glissement) ——— */
+.ecran {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  background: var(--papier-fond);
+  animation: entree 0.42s var(--ease-papier) both;
+}
+.ecran.sans-anim { animation: none; }
+@keyframes entree { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.defile { overflow-y: auto; overflow-x: hidden; flex: 1; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.defile::-webkit-scrollbar { display: none; }
+.pad { padding-left: 24px; padding-right: 24px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+:focus-visible { outline: 2px solid var(--bleu); outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

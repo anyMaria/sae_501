@@ -1,0 +1,14 @@
+Animations des œuvres (MP4)
+===========================
+Déposez ici les vidéos de l'équipe, avec exactement ces noms :
+
+  papin.mp4       Pythagoras — Nam June Paik (animation 3D)
+  gare.mp4        Leonardo da Vinci — Robert Watts
+  magie.mp4       Deck — George Brecht
+  bd.mp4          The Mills Brothers — Al Hansen
+  eveche.mp4      Tableaux-pièges — Daniel Spoerri
+  fondation.mp4   Art is easy — Giuseppe Chiari
+
+L'app détecte automatiquement le fichier : s'il existe, elle le joue à la place de
+l'animation provisoire. Conseils : H.264 + AAC, 720 px de large environ, moins de 8 Mo,
+fond transparent impossible en MP4 (prévoir un fond noir ou le fond de l'œuvre).
