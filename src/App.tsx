@@ -3,9 +3,10 @@ import { GameProvider, useGame } from './state/game'
 import { EncreProvider } from './components/Encre'
 import { Chargement, Dossier, Telegramme, Tuto } from './screens/Entree'
 import { Fiche, Revelation, Scan, TeleIndice, Trouve } from './screens/Quete'
-import { Archives, Decryptage, Plan, Recit } from './screens/Carnet'
+import { Archives, Decryptage, Enigmes, Plan } from './screens/Carnet'
 import { Final } from './screens/Final'
 import { Demo } from './screens/Demo'
+import { Carte3D } from './components/Carte3D'
 
 /** Filtres SVG partagés : tampon caoutchouc (encre irrégulière). */
 function Filtres() {
@@ -24,6 +25,14 @@ function Filtres() {
   )
 }
 
+/** Texture papier : plus discrète sur les écrans de lecture et absente sur la carte. */
+function Matiere() {
+  const { screen } = useGame()
+  const lecture = screen === 'archives' || screen === 'decrypt' || screen === 'enigmes' || screen === 'fiche' || screen === 'found'
+  if (screen === 'plan') return null
+  return <div className={`matiere ${lecture ? 'legere' : ''}`} />
+}
+
 function Ecrans() {
   const { screen } = useGame()
   switch (screen) {
@@ -34,7 +43,7 @@ function Ecrans() {
     case 'plan': return <Plan />
     case 'archives': return <Archives />
     case 'decrypt': return <Decryptage />
-    case 'recit': return <Recit />
+    case 'enigmes': return <Enigmes />
     case 'fiche': return <Fiche />
     case 'scan': return <Scan />
     case 'reveal': return <Revelation />
@@ -45,26 +54,31 @@ function Ecrans() {
 }
 
 export default function App() {
-  const sombre = false
   const appareil = useRef<HTMLDivElement>(null)
-  // Sur ordinateur, le « téléphone » est réduit pour tenir en hauteur dans la fenêtre
   useEffect(() => {
+    const el = appareil.current
+    if (!el) return
     const regler = () => {
-      const s = Math.min(1, (innerHeight - 40) / 844)
-      appareil.current?.style.setProperty('--echelle', String(Math.max(0.45, s)))
+      // Sur ordinateur, le « téléphone » est réduit pour tenir en hauteur dans la fenêtre
+      el.style.setProperty('--echelle', String(Math.max(0.45, Math.min(1, (innerHeight - 40) / 844))))
+      // Écrans dessinés dans Figma (390 × 844) : la planche s'adapte à l'écran réel
+      el.style.setProperty('--k', String(Math.min(el.clientWidth / 390, el.clientHeight / 844)))
     }
     regler()
+    const ro = new ResizeObserver(regler)
+    ro.observe(el)
     addEventListener('resize', regler)
-    return () => removeEventListener('resize', regler)
+    return () => { ro.disconnect(); removeEventListener('resize', regler) }
   }, [])
   return (
     <GameProvider>
       <div className="appareil" ref={appareil}>
         <Filtres />
+        <Carte3D />
         <EncreProvider>
           <Ecrans />
         </EncreProvider>
-        <div className={`matiere ${sombre ? 'sombre' : ''}`} />
+        <Matiere />
         <Demo />
       </div>
     </GameProvider>

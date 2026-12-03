@@ -57,7 +57,13 @@
 .dossier .bas { margin-top: auto; }
 
 /* ——— 4. Tuto ——— */
-.tuto-haut { display: flex; justify-content: space-between; align-items: center; margin-top: 56px; }
+.tuto-haut { display: flex; justify-content: space-between; align-items: baseline; margin-top: 52px; border-bottom: 1.5px solid var(--encre); padding-bottom: 10px; margin-left: 24px; margin-right: 24px; padding-left: 0; padding-right: 0; }
+.tuto-entete { font: 400 48px/1 var(--serif); display: flex; align-items: baseline; gap: 12px; }
+.tuto-entete .label { font-size: 15px; color: var(--encre-douce); }
+.tuto-haut .lien { font-size: 15px; }
+.tuto-titre { font: 400 40px/1.04 var(--serif); }
+.tuto-titre em { font-style: italic; }
+.tuto-carte p { font-size: 16px; }
 .tuto-carte { flex: 1; display: grid; align-content: start; gap: 18px; padding: 34px 24px 0; animation: entree 0.4s var(--ease-papier) both; }
 .tuto-image { height: 220px; display: grid; place-items: center; }
 .tuto-image .tele { filter: drop-shadow(0 10px 16px rgba(60, 45, 25, 0.3)); transform: rotate(-3deg); }
@@ -136,6 +142,10 @@
 
 .cartel { position: absolute; left: 16px; right: 16px; bottom: 24px; background: var(--papier-clair); color: var(--encre); padding: 18px 18px 16px; box-shadow: var(--ombre-soulevee); display: grid; gap: 6px; z-index: 4; }
 .cartel .titre-l { font-style: italic; margin: 0; }
+.reponse-enigme { position: relative; margin: 6px 0 8px; padding: 12px 14px 12px; background: var(--rose-pale); box-shadow: inset 0 0 0 1px rgba(142, 42, 32, 0.12); transform: rotate(-0.6deg); }
+.reponse-enigme .label { color: var(--rouge-cire); font-size: 11.5px; margin-bottom: 6px; }
+.reponse-texte { font-family: var(--serif); font-size: 19px; line-height: 1.2; }
+.lien-rejouer { position: absolute; right: 10px; top: 8px; display: flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--encre-douce); }
 .lecteur { display: grid; grid-template-columns: 1fr auto auto; grid-template-rows: auto auto; gap: 2px 8px; align-items: center; margin: 8px 0 6px; }
 .lecteur-barre { grid-column: 1; height: 2px; background: var(--encre-filet); position: relative; }
 .lecteur-barre span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--encre); }
@@ -206,7 +216,7 @@
 .repere::after { content: ''; position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--rouge); }
 .repere .nom { position: absolute; left: 21px; top: -42px; white-space: nowrap; font: italic 16px var(--serif); text-shadow: 0 0 5px #f3ecdc, 0 0 2px #f3ecdc; }
 .repere.inconnu .pastille { background: var(--papier-clair); border-color: var(--encre); box-shadow: inset 0 0 0 3px var(--papier-clair), inset 0 0 0 3.6px var(--encre); font: 24px var(--serif); color: var(--rouge); }
-.repere.inconnu .pastille span { display: block; transform: scaleX(-1) translateY(1px); font-style: italic; }
+.repere.inconnu .pastille span { display: block; transform: translateY(1px); font-style: italic; }
 .repere.inconnu::before, .repere.inconnu::after { background: var(--encre); }
 .pouls { position: absolute; left: -16px; top: -48px; width: 32px; height: 32px; border-radius: 50%; border: 1.4px solid var(--rouge); opacity: 0; }
 .repere.actif .pouls { animation: pouls 1.8s ease-out infinite; }
@@ -228,24 +238,24 @@
 .archives-corps { padding-top: 14px; padding-bottom: 28px; }
 .registre { background: var(--papier-clair); border-top: 3px solid var(--bleu); position: relative; box-shadow: var(--ombre-posee); padding: 8px 0 0; }
 .registre::before, .registre::after { content: ''; position: absolute; top: 0; bottom: 0; width: 1px; background: var(--bleu); opacity: 0.8; }
-.registre::before { left: 38px; } .registre::after { right: 98px; }
-.registre-titre { padding: 0 14px 4px; font-size: 19px; }
-.registre-tete { display: grid; grid-template-columns: 38px 1fr 98px; border-block: 1px solid var(--bleu); color: var(--bleu); font-size: 10px; padding: 4px 0; }
+.registre::before { left: 44px; } .registre::after { right: 100px; }
+.registre-titre { padding: 2px 14px 6px; font-size: 22px; }
+.registre-tete { display: grid; grid-template-columns: 44px 1fr 100px; border-block: 1px solid var(--bleu); color: var(--bleu); font-size: 12.5px; padding: 6px 0; }
 .registre-tete span { padding: 0 10px; }
-.registre-ligne { display: grid; grid-template-columns: 38px 1fr 98px; border-bottom: 1px solid rgba(63, 100, 151, 0.5); text-align: left; width: 100%; min-height: 50px; align-items: center; }
+.registre-ligne { display: grid; grid-template-columns: 44px 1fr 100px; border-bottom: 1px solid rgba(63, 100, 151, 0.5); text-align: left; width: 100%; min-height: 66px; align-items: center; }
 .registre-ligne:disabled { cursor: default; }
-.registre-ligne .num { padding-left: 10px; color: var(--bleu); }
-.registre-oeuvre { padding: 4px 10px; display: grid; line-height: 1.15; } .registre-oeuvre b { font-size: 13.5px; } .registre-oeuvre small { font-size: 10.5px; }
-.registre-date { font: 700 13px var(--machine); color: var(--rouge); mix-blend-mode: multiply; text-align: center; opacity: 0.85; filter: url(#tampon-rugueux); }
+.registre-ligne .num { padding-left: 12px; color: var(--bleu); font-size: 15px; }
+.registre-oeuvre { padding: 6px 10px; display: grid; gap: 2px; line-height: 1.2; } .registre-oeuvre b { font-family: var(--serif); font-weight: 400; font-size: 21px; line-height: 1.05; } .registre-oeuvre small { font-size: 13px; color: var(--encre); }
+.registre-date { font: 700 15px var(--machine); color: var(--rouge); mix-blend-mode: multiply; text-align: center; opacity: 0.85; filter: url(#tampon-rugueux); }
 .registre-ligne.ok:not(:disabled):active { background: rgba(232, 198, 106, 0.3); }
-.rangee { margin-top: 22px; } .rangee-titre { display: flex; justify-content: space-between; align-items: baseline; }
-.rangee .label:first-child { color: var(--encre-douce); margin-bottom: 8px; }
+.rangee { margin-top: 22px; } .rangee-titre { display: flex; justify-content: space-between; align-items: baseline; } .rangee-titre .lien-rouge { font-size: 14px; }
+.rangee .label:first-child { color: var(--encre); margin-bottom: 10px; font-size: 15px; }
 .lien-rouge { color: var(--rouge); padding: 4px 0; font-size: 12px; }
-.tampons { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; min-height: 66px; }
-.tampon-case { display: grid; place-items: center; height: 62px; } .tampon-case.vide { border: 1.5px dashed var(--encre-filet); border-radius: 50%; width: 48px; height: 48px; margin: auto; }
+.tampons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 6px; }
+.tampon-case { display: grid; place-items: center; height: 92px; } .tampon-case.vide { border: 1.5px dashed var(--encre-douce); border-radius: 50%; width: 76px; height: 76px; margin: auto; opacity: 0.6; }
 .tampon-case .tampon { opacity: 0.88; }
-.fragments-liste { display: flex; flex-wrap: wrap; gap: 10px; }
-.fragments-liste .fragment { min-width: 80px; }
+.fragments-liste { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 10px; }
+.fragments-liste .fragment { min-width: 0; }
 
 /* ——— Décryptage ——— */
 .decrypt { background: var(--cuir-fonce); }
@@ -273,7 +283,7 @@
 .chapitre-tete .titre-m { flex: 1; }
 .nouveau { width: 10px; height: 10px; border-radius: 50%; background: var(--orange); }
 .lu { color: var(--rouge); border: 1.5px solid var(--rouge); padding: 3px 6px 1px; transform: rotate(-6deg); font-size: 10px; }
-.point-q { font: italic 24px var(--serif); color: var(--rouge); transform: scaleX(-1); }
+.point-q { font: italic 24px var(--serif); color: var(--rouge); }
 .chapitre-texte { padding: 0 14px 16px; display: grid; gap: 10px; animation: entree 0.3s var(--ease-papier) both; }
 .telegraphique { font-weight: 700; font-size: 12.5px; }
 
@@ -292,3 +302,46 @@
 .f-mot { border: 1.5px solid var(--encre); padding: 4px 8px 3px; font-size: 11px; background: #fff8; }
 .final-boutons { display: grid; gap: 10px; justify-items: center; }
 .final-boutons .bouton { width: 100%; }
+
+/* ——— Plan : carte 3D de Jean en plein écran ——— */
+.carte3d { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 1; background: #eadcbd; }
+.plan-3d { background: transparent; pointer-events: none; z-index: 2; }
+.plan-bas { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 12px calc(12px + env(safe-area-inset-bottom)); display: grid; gap: 10px; pointer-events: none; }
+.plan-bas > * { pointer-events: auto; }
+.plan-outils { display: flex; gap: 8px; justify-content: center; pointer-events: none; }
+.plan-outils .outil {
+  pointer-events: auto; display: grid; justify-items: center; gap: 2px; min-width: 64px; padding: 7px 8px 6px;
+  background: rgba(243, 236, 220, 0.94); border: 1.2px solid var(--encre); box-shadow: var(--ombre-posee);
+  transition: transform 0.15s var(--ease-papier);
+}
+.plan-outils .outil .label { font-size: 10.5px; }
+.plan-outils .outil:active { transform: translateY(2px) rotate(-1deg); }
+.plan-outils .outil:disabled { opacity: 0.45; }
+.plan-etiquette { padding-left: 10px; }
+.plan-etiquette .etiquette-corps { display: grid; gap: 8px; padding-top: 14px; padding-bottom: 14px; }
+.plan-etiquette .titre-l { font-size: 30px; }
+.plan-etiquette .label:first-child { font-size: 12px; }
+.etiquette-viser { text-align: left; display: grid; gap: 4px; }
+.plan-etiquette .lien-rouge { justify-self: start; font-size: 12px; }
+
+/* ——— Énigmes ——— */
+.enigmes-intro { font-size: 15px; margin-top: 10px; color: var(--encre-douce); }
+.enigmes-liste { display: grid; gap: 16px; padding-top: 16px; padding-bottom: 40px; align-content: start; }
+.enigme { background: var(--papier-clair); padding: 16px 18px 18px; box-shadow: var(--ombre-posee); transform: rotate(var(--rot, 0deg)); display: grid; gap: 10px; }
+.enigme-tete { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--encre); padding-bottom: 8px; }
+.enigme-tete .label { font-size: 14px; }
+.enigme-statut { color: var(--rouge); font-size: 12px !important; }
+.enigme-statut.en-cours { color: var(--bleu); }
+.enigme-question { font: 400 23px/1.2 var(--serif); }
+.enigme-aide { color: var(--encre-douce); font-size: 17px; }
+.enigme-reponse { background: var(--rose-pale); padding: 12px 14px; display: grid; gap: 4px; transform: rotate(-0.5deg); }
+.enigme-reponse .label { color: var(--rouge-cire); font-size: 12px; }
+.enigme-reponse-titre { font: 400 26px/1.1 var(--serif); }
+.enigme-reponse-titre em { font-style: italic; }
+.enigme-reponse p:not(.label):not(.enigme-reponse-titre) { font-size: 15px; }
+.enigme-attente { font-size: 14px; color: var(--encre-douce); border: 1px dashed var(--encre-douce); padding: 8px 10px; }
+.enigme.scellee { background: rgba(232, 224, 204, 0.75); box-shadow: inset 0 1px 3px rgba(60, 45, 25, 0.25); }
+.enigme-scellee { display: flex; align-items: center; gap: 14px; font-size: 15px; color: var(--encre-douce); }
+.enigme-scellee .point-q { font-size: 40px; line-height: 1; }
+.enigmes-pied { font-size: 12px; opacity: 0.7; }
+.fragments-liste .fragment-mot { font-size: 19px; letter-spacing: 0.06em; text-align: center; }

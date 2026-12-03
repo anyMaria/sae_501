@@ -1,19 +1,24 @@
-import { useEffect, useRef, useState } from 'react'
-import gsap from 'gsap'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useGame } from '../state/game'
 import { useEncre } from '../components/Encre'
-import { Bouton, Cachet, Fragment, Icone, Tampon, briserCachet } from '../components/Papier'
+import { Bouton, Fragment, Icone } from '../components/Papier'
 import { Tele } from '../components/Tele'
 import { LIEUX, ORDRE, TELEGRAMME, TUTO } from '../data/content'
-import { barbes, base, reduireMouvement, useMachine, usePrecharge, vibrer } from '../lib/utils'
+import { base, reduireMouvement, usePrecharge, vibrer } from '../lib/utils'
 
-/** 1. Chargement : le monogramme s'imprime, la barre se remplit d'encre. */
+/** Un écran Figma : le fond remplit l'écran, la planche 390 × 844 garde les cotes de la maquette. */
+function EcranFigma({ classe, children }: { classe: string; children: ReactNode }) {
+  return (
+    <section className={`figma-ecran ${classe}`}>
+      <div className="planche">{children}</div>
+    </section>
+  )
+}
+
+/** 1. Chargement (maquette Figma). */
 export function Chargement() {
   const { go, saved, termine } = useGame()
-  const images = [
-    'img/logo-grand.jpg',
-    ...ORDRE.flatMap((id) => [LIEUX[id].photo, LIEUX[id].oeuvre.image]),
-  ]
+  const images = ORDRE.flatMap((id) => [LIEUX[id].photo, LIEUX[id].oeuvre.image])
   const pret = usePrecharge(images)
   const [minimum, setMinimum] = useState(false)
   useEffect(() => { const t = setTimeout(() => setMinimum(true), reduireMouvement() ? 300 : 2500); return () => clearTimeout(t) }, [])
@@ -22,105 +27,87 @@ export function Chargement() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pret, minimum])
   return (
-    <section className="ecran chargement sans-anim">
-      <div className="chargement-centre">
-        <img className="chargement-logo" src={base('img/logo.svg')} alt="L’Affaire Houdin" />
-        <p className="titre-m grave">L’AFFAIRE <em>Houdin</em></p>
-        <p className="titre-i" style={{ color: 'var(--encre-douce)' }}>la dernière illusion</p>
+    <EcranFigma classe="fg-chargement fondu-entree">
+      <img className="fg-chargement-logo" src={base('img/figma/logo-chargement.svg')} alt="Monogramme RH ?" />
+      <h1 className="fg-chargement-titre">L’AFFAIRE HOUDIN</h1>
+      <p className="fg-chargement-sous">la dernière illusion</p>
+      <div className="fg-chargement-etat">
+        <p>Ouverture du dossier…</p>
+        <div className="fg-chargement-piste"><span /></div>
       </div>
-      <div className="chargement-bas pad">
-        <p className="donnee">Ouverture du dossier…</p>
-        <div className="chargement-barre"><span /></div>
-        <p className="donnee petit">Une enquête dans les collections de la Fondation du doute</p>
-      </div>
-    </section>
+      <p className="fg-chargement-note">Une enquête dans les collections de la Fondation du doute</p>
+    </EcranFigma>
   )
 }
 
-/** 2. Télégramme : tapé à la machine, bandes collées, cachet qui se brise. */
+/** 2. Télégramme (maquette Figma) : les bandes se collent une à une ; au clic, le cachet RH tombe et se pose. */
 export function Telegramme() {
   const { go } = useGame()
   const encre = useEncre()
-  const cachet = useRef<SVGSVGElement>(null)
-  const [casse, setCasse] = useState(false)
-  const tout = TELEGRAMME.lignes.join('\n')
-  const { texte, fini } = useMachine(tout, true, 32, 700)
-  const lignes = texte.split('\n')
-  const clip = barbes(11, 'bas', 52, 1.2)
+  const [pose, setPose] = useState(false)
+  const accepter = () => {
+    if (pose) return
+    setPose(true)
+    setTimeout(() => vibrer([12, 40, 24]), reduireMouvement() ? 0 : 560)
+    setTimeout(() => encre.jouer(() => go('dossier')), reduireMouvement() ? 300 : 1500)
+  }
   return (
-    <section className="ecran telegramme-ecran">
-      <div className="telegramme" style={{ clipPath: clip }}>
-        <p className="label telegramme-poste">Postes et télégraphes</p>
-        <h1 className="telegramme-titre grave">TÉLÉGRAMME</h1>
-        <div className="telegramme-cases donnee">
-          <div><span className="label">Origine</span><b>{TELEGRAMME.origine}</b></div>
-          <div><span className="label">N°</span><b>{TELEGRAMME.numero}</b></div>
-          <div><span className="label">Mots</span><b>{TELEGRAMME.mots}</b></div>
-          <div className="large"><span className="label">Déposé le</span><b>{TELEGRAMME.depose}</b></div>
+    <EcranFigma classe="fg-telegramme-ecran fondu-entree">
+      <article className="fg-telegramme">
+        <p className="fg-telegramme-kicker">Postes et télégraphes</p>
+        <h1>TÉLÉGRAMME</h1>
+        <div className="fg-filet filet-haut" />
+        <div className="fg-telegramme-cases">
+          <div><span>Origine</span><b>{TELEGRAMME.origine}</b></div>
+          <div><span>N°</span><b>{TELEGRAMME.numero}</b></div>
+          <div><span>Mots</span><b>{TELEGRAMME.mots}</b></div>
+          <div><span>Déposé le</span><b>{TELEGRAMME.depose}</b></div>
         </div>
-        <div className="telegramme-corps">
-          {TELEGRAMME.lignes.map((_, i) => (
-            <p key={i} className="bande" style={{ transform: `rotate(${[-0.4, 0.3, -0.2, 0.45, -0.3][i % 5]}deg)`, opacity: lignes[i] ? 1 : 0, marginLeft: [0, 6, 2, 10, 4][i % 5] }}>
-              {lignes[i] ?? ''}
-              {!fini && i === lignes.length - 1 && <span className="curseur" />}
-            </p>
+        <div className="fg-telegramme-message">
+          {TELEGRAMME.lignes.map((ligne, i) => (
+            <p key={ligne} style={{ ['--r' as string]: `${[0, -0.6, 0.4, 0, -0.6, 0.4][i % 6]}deg`, animationDelay: `${0.35 + i * 0.22}s` }}>{ligne}</p>
           ))}
         </div>
-        <p className="manuscrit signature-tel" style={{ opacity: fini ? 1 : 0 }}>{TELEGRAMME.signature}</p>
-        <div className="pliure" />
-        <p className="donnee petit telegramme-pied">Réponse payée : néant · Remis le 13 nov.</p>
-        <Cachet reference={cachet} brise={casse} taille={78} className="telegramme-cachet" />
-      </div>
-      <div className="bas pad">
-        <Bouton
-          variante="cire"
-          disabled={!fini}
-          onClick={() => { setCasse(true); setTimeout(() => briserCachet(cachet.current, () => setTimeout(() => encre.jouer(() => go('dossier')), 250)), 30) }}
-        >
-          Accepter la mission
-        </Bouton>
-      </div>
-    </section>
+        <p className="fg-telegramme-signature">{TELEGRAMME.signature}</p>
+        <div className="fg-filet filet-bas" />
+        <p className="fg-telegramme-pied">Réponse payée : néant · Remis le 13 nov. 1905</p>
+        {pose && <img className="fg-cachet pose" src={base('img/figma/cachet-rh.svg')} alt="Cachet de cire Houdin" />}
+      </article>
+      <button className="fg-bouton sombre" onClick={accepter} disabled={pose}>Accepter la mission</button>
+    </EcranFigma>
   )
 }
 
-/** 3. Ouverture du dossier : enveloppe ouverte, fiche « Date de retour ». */
+/** 3. Dossier d'archives (maquette Figma) : la fiche de prêt sort de l'enveloppe. */
 export function Dossier() {
   const { go } = useGame()
-  const encre = useEncre()
-  const fiche = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (!fiche.current || reduireMouvement()) return
-    gsap.fromTo(fiche.current, { y: 70, opacity: 0, rotate: -6 }, { y: 0, opacity: 1, rotate: -2.5, duration: 0.9, delay: 0.35, ease: 'power3.out' })
-  }, [])
   return (
-    <section className="ecran dossier">
-      <div className="dossier-plaque">
-        <img src={base('img/logo-grand.jpg')} alt="L’Affaire Houdin — la dernière illusion" />
-      </div>
-      <Tampon forme="rond" haut="FONDS N°501 · BLOIS · ARCHIVES" centre="FONDS" bas="N°501" angle={-14} taille={84} couleur="rgba(248,244,234,.6)" className="dossier-tampon-1" style={{ mixBlendMode: 'normal' }} />
-      <Tampon forme="rect" centre="ARCHIVES" angle={9} taille={80} couleur="rgba(248,244,234,.55)" className="dossier-tampon-2" style={{ mixBlendMode: 'normal' }} />
-      <div className="enveloppe">
-        <div className="enveloppe-fond" />
-        <div className="fiche-retour" ref={fiche}>
-          <p className="label">Date de retour</p>
-          <ul>
-            <li><span>12/03/62</span></li>
-            <li><span>04/07/87</span><em className="manuscrit">plus personne depuis…</em></li>
-            <li><span>— — —</span></li>
-          </ul>
+    <EcranFigma classe="fg-dossier">
+      <img className="fg-filigrane" src={base('img/figma/filigrane.svg')} alt="" />
+      <div className="fg-tampon-rond" aria-hidden><span>Fonds n°501</span><b>BLOIS</b><span>Blois</span></div>
+      <div className="fg-tampon-archives" aria-hidden>ARCHIVES</div>
+      <section className="fg-enveloppe">
+        <div className="fg-fiche-pret">
+          <b>Date de retour</b>
+          <div className="regle" /><div className="lignes" /><div className="colonne" />
+          <span className="date d1">12/03/62</span>
+          <span className="date d2">04/07/87</span>
+          <span className="date d3">— — —</span>
+          <span className="note">plus personne<br />depuis...</span>
         </div>
-        <div className="enveloppe-devant" />
-      </div>
-      <div className="dossier-textes pad">
-        <p className="donnee gras">Fonds n°501 — Blois</p>
-        <h1 className="titre-xl dossier-titre">La ville de Blois<br />a <em>été oubliée</em>.</h1>
-        <p className="titre-l dossier-phrase">Six lieux ont perdu <em>leur mémoire</em>.</p>
-      </div>
-      <div className="bas pad">
-        <Bouton variante="papier" onClick={() => encre.jouer(() => go('tuto'), [0.5, 0.9])}>Ouvrir les archives</Bouton>
-      </div>
-    </section>
+        <img className="fg-enveloppe-corps" src={base('img/figma/enveloppe.svg')} alt="" />
+        <img className="fg-enveloppe-rabat" src={base('img/figma/rabat.svg')} alt="" />
+        <h2>Fonds n°501 — Blois</h2>
+        <p className="fg-enveloppe-message">La ville de Blois<br /><i>a été oubliée.</i></p>
+      </section>
+      <p className="fg-intro">Six lieux ont perdu<br /><i>leur mémoire.</i></p>
+      <section className="fg-etiquette-logo">
+        <img src={base('img/figma/monogramme.svg')} alt="Monogramme RH ?" />
+        <span className="regle" />
+        <div><b>L’AFFAIRE<br />HOUDIN</b><i>la dernière illusion</i></div>
+      </section>
+      <button className="fg-bouton clair" onClick={() => { vibrer(6); go('tuto') }}>Ouvrir les archives</button>
+    </EcranFigma>
   )
 }
 
@@ -144,7 +131,7 @@ export function Tuto() {
       }}
     >
       <div className="tuto-haut pad">
-        <p className="label">Mode d’emploi · {i + 1} / {TUTO.length}</p>
+        <h1 className="tuto-entete grave">Tutoriel <span className="label">{i + 1} / {TUTO.length}</span></h1>
         <button className="label lien" onClick={() => go('fiche', 'papin')}>Passer</button>
       </div>
       <div className="tuto-carte" key={i}>
@@ -153,9 +140,9 @@ export function Tuto() {
           {i === 1 && (
             <div className="tuto-viseur"><span /><span /><span /><span /><Icone nom="appareil" taille={54} trait={1.2} /></div>
           )}
-          {i === 2 && <div className="tuto-fragments"><Fragment num={5} mot="CE" angle={-5} /><Fragment num={1} mot="QUE VOUS" angle={4} /><Fragment num={6} inconnu angle={-2} /></div>}
+          {i === 2 && <div className="tuto-fragments"><Fragment num={1} inconnu angle={-5} /><Fragment num={2} inconnu angle={4} /><Fragment num={3} inconnu angle={-2} /></div>}
         </div>
-        <h2 className="titre-l grave">{t.titre[0]}<em>{t.titre[1]}</em></h2>
+        <h2 className="tuto-titre grave">{t.titre[0]}<em>{t.titre[1]}</em></h2>
         <p>{t.texte}</p>
       </div>
       <div className="tuto-points">

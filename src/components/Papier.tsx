@@ -228,11 +228,11 @@ export function Ruban({ className = '', style }: { className?: string; style?: C
 }
 
 /* ———————————————————— Onglets en haut d'écran ———————————————————— */
-export type Onglet = 'plan' | 'archives' | 'recit'
+export type Onglet = 'plan' | 'archives' | 'enigmes'
 const ONGLETS: { id: Onglet; num: string; nom: string }[] = [
   { id: 'plan', num: '01', nom: 'PLAN' },
   { id: 'archives', num: '02', nom: 'ARCHIVES' },
-  { id: 'recit', num: '03', nom: 'RÉCIT' },
+  { id: 'enigmes', num: '03', nom: 'ÉNIGMES' },
 ]
 export function Onglets({ actif, onChoisir }: { actif: Onglet; onChoisir: (o: Onglet) => void }) {
   return (

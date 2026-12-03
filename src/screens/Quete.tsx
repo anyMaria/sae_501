@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useGame } from '../state/game'
 import { useEncre } from '../components/Encre'
-import { Bouton, BoutonRond, Fragment, Icone, NoteIndice, Photo, Provisoire, Tampon } from '../components/Papier'
+import { Bouton, BoutonRond, Fragment, Icone, NoteIndice, Photo, Tampon } from '../components/Papier'
 import { Tele, COULEURS_TELE } from '../components/Tele'
 import { LIEUX, NB_LIEUX, ORDRE, type Place } from '../data/content'
 import { base, pad, reduireMouvement, useMachine, vibrer } from '../lib/utils'
@@ -28,7 +28,6 @@ export function Fiche() {
         </ul>
         <hr className="filet" />
         <p>{lieu.histoire}</p>
-        <Provisoire />
         <NoteIndice>{lieu.noteIndice}</NoteIndice>
       </div>
       <div className="bas pad">
@@ -175,7 +174,6 @@ export function Revelation() {
   const [duree, setDuree] = useState(9)
   const [t, setT] = useState(0)
   const [fini, setFini] = useState(false)
-  const [muet, setMuet] = useState(false)
   const [essai, setEssai] = useState(0)
 
   // Animation provisoire : la chronologie remplace la vidéo tant qu'elle n'existe pas
@@ -203,7 +201,6 @@ export function Revelation() {
     setEssai((n) => n + 1)
     if (video.current) { video.current.currentTime = 0; video.current.play().catch(() => {}) }
   }
-  const progression = dispo ? (duree ? t / duree : 0) : t / duree
   const couleur = COULEURS_TELE[lieu.tv]
   const suite = () => (dejaTrouve ? go('archives') : go('found', lieu.id))
   return (
@@ -212,13 +209,13 @@ export function Revelation() {
       <div className="scan-voile fort" />
       <header className="scan-haut">
         <BoutonRond icone="retour" sombre label="Retour" onClick={() => go(dejaTrouve ? 'fiche' : 'scan', lieu.id)} />
-        <p className="etiquette-papier label"><span className="point-rouge" /> Réalité augmentée</p>
+        <span style={{ width: 44 }} />
         <BoutonRond icone="plein" sombre label="Plein écran" onClick={() => document.documentElement.requestFullscreen?.().catch(() => {})} />
       </header>
       <div className="oeuvre-zone" ref={oeuvre} key={essai}>
         {dispo ? (
           <video
-            ref={video} className="oeuvre-video" src={base(lieu.oeuvre.video)} playsInline autoPlay muted={muet}
+            ref={video} className="oeuvre-video" src={base(lieu.oeuvre.video)} playsInline autoPlay muted
             onLoadedMetadata={(e) => setDuree(e.currentTarget.duration || 9)}
             onTimeUpdate={(e) => setT(e.currentTarget.currentTime)}
             onEnded={() => setFini(true)}
@@ -236,11 +233,10 @@ export function Revelation() {
         <p className="label">{lieu.oeuvre.artiste}</p>
         <h2 className="titre-l">{lieu.oeuvre.titre}</h2>
         <p className="donnee">Collection Fondation du doute — escale n° {pad(lieu.num)}</p>
-        <div className="lecteur">
-          <div className="lecteur-barre"><span style={{ width: `${Math.min(100, progression * 100)}%` }} /></div>
-          <div className="lecteur-temps donnee"><span>0:{pad(Math.floor(t))}</span><span>0:{pad(Math.floor(duree))}</span></div>
-          <button className="lecteur-btn" onClick={rejouer} aria-label="Rejouer"><Icone nom="rejouer" /></button>
-          <button className="lecteur-btn" onClick={() => setMuet(!muet)} aria-label={muet ? 'Activer le son' : 'Couper le son'}><Icone nom={muet ? 'muet' : 'son'} /></button>
+        <div className="reponse-enigme">
+          <p className="label">Énigme n° {pad(lieu.num)} · la réponse</p>
+          <p className="reponse-texte">{lieu.enigme.reponse}</p>
+          <button className="lien-rejouer label" onClick={rejouer}><Icone nom="rejouer" taille={16} /> Revoir</button>
         </div>
         <Bouton variante="encre" disabled={!fini && t < 3} onClick={suite}>{dejaTrouve ? 'Fermer' : 'Classer la pièce au dossier'}</Bouton>
       </article>
@@ -311,7 +307,7 @@ export function TeleIndice() {
   const flash = useRef<HTMLDivElement>(null)
   const prochain: Place = cible ?? LIEUX.fondation
   const couleur = COULEURS_TELE[prochain.tv]
-  const { texte, fini } = useMachine(prochain.indice.question, etape === 'question' || etape === 'fige', 38)
+  const { texte, fini } = useMachine(prochain.enigme.question, etape === 'question' || etape === 'fige', 38)
 
   const entrer = () => {
     if (etape !== 'allume') return
@@ -373,15 +369,16 @@ export function TeleIndice() {
           </header>
           {etape !== 'image' && (
             <div className="tv-indice">
-              <p className="tv-titre">INDICE {pad(trouves)}</p>
+              <p className="tv-titre">ÉNIGME N° {pad(prochain.num)}</p>
               <p className="tv-question">{texte}{!fini && <span className="curseur" />}</p>
-              {fini && <p className="tv-aide manuscrit">{prochain.indice.aide}</p>}
+              {fini && <p className="tv-aide manuscrit">{prochain.enigme.aide}</p>}
             </div>
           )}
           {etape === 'fige' && (
             <article className="cartel simple escale">
               <p className="label" style={{ color: 'var(--bleu)' }}>Prochaine escale</p>
               <h2 className="titre-l">Lieu à <em>identifier</em></h2>
+              <p className="donnee">L’énigme est rangée dans l’onglet Énigmes de votre carnet.</p>
               <Bouton variante="encre" icone="fleche" onClick={() => { voirTele(); go('plan') }}>Prendre la route</Bouton>
             </article>
           )}

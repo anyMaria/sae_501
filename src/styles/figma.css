@@ -1,0 +1,132 @@
+/*
+ * Les trois premiers écrans reprennent au pixel près la maquette Figma (export Figma Make),
+ * dessinée sur un écran de 390 × 844. La « planche » garde ces coordonnées et s'adapte
+ * à l'écran du téléphone (--k est réglé par App.tsx) ; le fond, lui, remplit tout l'écran.
+ */
+.figma-ecran { position: absolute; inset: 0; overflow: hidden; color: var(--encre); }
+.planche {
+  position: absolute; left: 50%; top: 50%; width: 390px; height: 844px;
+  transform: translate(-50%, -50%) scale(var(--k, 1));
+}
+.fondu-entree { animation: fondu 0.6s cubic-bezier(0, 0, 0.58, 1) both; }
+@keyframes fondu { from { opacity: 0; } to { opacity: 1; } }
+
+/* ——— 1. Chargement ——— */
+.fg-chargement { background: var(--papier-clair); }
+.fg-chargement-logo { position: absolute; top: 230px; left: calc(50% - 108.5px); width: 217px; height: 148.8px; animation: imprime 1.4s var(--ease-papier) both; }
+.fg-chargement-titre {
+  position: absolute; top: 420px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+  font: 400 20px/normal 'Bodoni Moda', serif; letter-spacing: 7.6px; text-shadow: 0 1px rgba(255, 255, 255, 0.55);
+  animation: fondu 1s 0.5s both;
+}
+.fg-chargement-sous {
+  position: absolute; top: 452px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+  color: var(--encre-douce); font: italic 400 17px/normal 'Bodoni Moda', serif; animation: fondu 1s 0.7s both;
+}
+.fg-chargement-etat {
+  position: absolute; top: 716px; left: 50%; width: 160px; transform: translateX(-50%);
+  color: var(--encre-douce); font: 400 12px/1.3 var(--machine); letter-spacing: 0.24px;
+}
+.fg-chargement-piste { height: 1px; margin-top: 12px; background: var(--encre-filet); }
+.fg-chargement-piste span { display: block; height: 1px; width: 0; background: var(--encre); animation: progression 2.5s ease-out forwards; }
+@keyframes progression { to { width: 100%; } }
+.fg-chargement-note {
+  position: absolute; top: 790px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+  color: var(--encre-douce); font: 400 10px/1.3 var(--machine); letter-spacing: 0.2px;
+}
+
+/* ——— 2. Télégramme ——— */
+.fg-telegramme-ecran { background: var(--papier-fond); }
+.fg-telegramme {
+  position: absolute; top: 96px; left: calc(50% - 171px); width: 342px; height: 500px;
+  transform: rotate(1.5deg); background: var(--papier-clair);
+  box-shadow: 0 1px 2px rgba(60, 45, 25, 0.12), 0 6px 14px rgba(60, 45, 25, 0.18);
+}
+.fg-telegramme-kicker { position: absolute; top: 22px; left: 0; right: 0; text-align: center; color: var(--encre-douce); font: 600 13px/1 var(--condense); letter-spacing: 1.82px; text-transform: uppercase; }
+.fg-telegramme h1 { position: absolute; top: 40px; left: 0; right: 0; text-align: center; padding-left: 8.84px; font: 400 26px/normal 'Bodoni Moda', serif; letter-spacing: 8.84px; text-shadow: 0 1px rgba(255, 255, 255, 0.55); }
+.fg-filet { position: absolute; left: 20px; width: 302px; height: 1.2px; background: var(--rouge); }
+.fg-filet.filet-haut { top: 82px; } .fg-filet.filet-bas { top: 436px; }
+.fg-telegramme-cases { position: absolute; top: 94px; left: 20px; display: grid; grid-template-columns: 63px 46px 40px 1fr; width: 302px; height: 46px; border: 1px solid var(--bleu); }
+.fg-telegramme-cases div { display: flex; flex-direction: column; gap: 8px; padding: 5px; border-right: 1px solid var(--bleu); }
+.fg-telegramme-cases div:last-child { border-right: 0; }
+.fg-telegramme-cases span { color: var(--bleu); font: 600 9px/1 var(--condense); letter-spacing: 1.26px; text-transform: uppercase; }
+.fg-telegramme-cases b { white-space: nowrap; font: 700 11px/1.5 var(--machine); }
+.fg-telegramme-message { position: absolute; top: 168px; left: 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 7px; }
+.fg-telegramme-message p {
+  padding: 4px 8px; white-space: nowrap; background: #fbf8f0; box-shadow: 0 1px 1.5px rgba(61, 46, 26, 0.14);
+  font: 700 12px/1.5 var(--machine); animation: colle 0.35s var(--ease-papier) both;
+}
+@keyframes colle { from { opacity: 0; transform: translateY(-6px) rotate(var(--r, 0deg)) scale(1.04); } to { opacity: 1; transform: rotate(var(--r, 0deg)); } }
+.fg-telegramme-signature { position: absolute; top: 388px; left: 23px; transform: rotate(2deg); font: 400 16px/1.35 var(--manuscrit); animation: fondu 0.8s 1.9s both; }
+.fg-telegramme-pied { position: absolute; top: 446px; left: 20px; color: var(--encre-douce); font: 400 10px/1.3 var(--machine); letter-spacing: 0.2px; }
+.fg-cachet { position: absolute; top: 435px; left: 250px; width: 100px; height: 100px; overflow: visible; pointer-events: none; }
+.fg-cachet.pose { animation: cachet-tombe 0.55s cubic-bezier(0.5, 0, 0.75, 0) both, cachet-rebond 0.35s 0.55s var(--ease-papier) both; }
+@keyframes cachet-tombe {
+  from { opacity: 0; transform: translate(-30px, -260px) rotate(-38deg) scale(2.6); filter: drop-shadow(0 40px 30px rgba(40, 10, 5, 0.25)); }
+  70% { opacity: 1; }
+  to { opacity: 1; transform: rotate(-6deg) scale(1); filter: drop-shadow(0 2px 2px rgba(40, 10, 5, 0.35)); }
+}
+@keyframes cachet-rebond { 0% { transform: rotate(-6deg) scale(1); } 40% { transform: rotate(-6deg) scale(1.06, 0.94); } 100% { transform: rotate(-6deg) scale(1); } }
+.fg-bouton {
+  position: absolute; top: 758px; left: calc(50% - 171px); width: 342px; height: 54px; border-radius: 2px;
+  font: 600 17px/1 var(--condense); letter-spacing: 2.04px; text-transform: uppercase;
+  transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
+  box-shadow: 0 3px 0 rgba(35, 33, 29, 0.35), var(--ombre-posee);
+}
+@media (hover: hover) { .fg-bouton:hover { filter: brightness(1.08); transform: translateY(-1px); } }
+.fg-bouton:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(35, 33, 29, 0.35), 0 1px 3px rgba(60, 45, 25, 0.25); }
+.fg-bouton.sombre { color: var(--papier-clair); background: var(--encre); }
+.fg-bouton.clair { color: var(--encre); background: var(--papier-clair); top: 756px; }
+.fg-bouton:disabled { cursor: default; }
+
+/* ——— 3. Dossier d'archives ——— */
+.fg-dossier { background: var(--orange); }
+.fg-dossier .planche > * { animation: fondu 0.5s cubic-bezier(0, 0, 0.58, 1) both; }
+.fg-filigrane { position: absolute; top: 400px; left: calc(50% + 73px); width: 108px; height: 252.45px; opacity: 0.16; }
+.fg-tampon-rond {
+  position: absolute; top: 172px; left: calc(50% - 177px); display: flex; width: 104px; height: 104px;
+  flex-direction: column; align-items: center; justify-content: center; transform: rotate(14deg);
+  border: 2px solid rgba(248, 244, 234, 0.55); border-radius: 50%; color: rgba(248, 244, 234, 0.68);
+  text-align: center; text-transform: uppercase;
+}
+.fg-tampon-rond::after { position: absolute; inset: 7px; border: 1px solid currentColor; border-radius: 50%; content: ''; }
+.fg-tampon-rond span { font: 700 11px/1.2 var(--condense); letter-spacing: 1.1px; }
+.fg-tampon-rond b { margin: 3px; font: 700 15px/1.2 var(--machine); }
+.fg-tampon-archives {
+  position: absolute; top: 218px; left: calc(50% + 55px); transform: rotate(-9deg);
+  border: 2.5px solid rgba(248, 244, 234, 0.55); border-radius: 3px; padding: 7px 12px;
+  color: rgba(248, 244, 234, 0.7); font: 700 18px/1 var(--condense); letter-spacing: 1.8px;
+}
+.fg-enveloppe { position: absolute; top: 363px; left: calc(50% - 150px); width: 300px; height: 250px; border-radius: 3px; background: var(--orange); box-shadow: 0 8px 8px rgba(64, 46, 26, 0.22); }
+.fg-fiche-pret {
+  position: absolute; top: -124px; left: 30px; width: 236px; height: 250px; transform: rotate(4deg);
+  border-radius: 4px; background: var(--bleu-pale); box-shadow: 0 3px 3px rgba(64, 46, 26, 0.15); font-family: var(--machine);
+  animation: sort-enveloppe 0.9s 0.35s var(--ease-papier) both;
+}
+@keyframes sort-enveloppe { from { transform: translateY(110px) rotate(0deg); } to { transform: rotate(4deg); } }
+.fg-fiche-pret > b { position: absolute; top: 14px; left: 16px; font: 700 13px/1.5 var(--machine); }
+.fg-fiche-pret .regle { position: absolute; top: 38px; left: 16px; width: 204px; height: 1px; background: var(--encre); }
+.fg-fiche-pret .lignes { position: absolute; top: 72px; left: 16px; width: 204px; height: 121px; background: repeating-linear-gradient(to bottom, var(--bleu) 0 1px, transparent 1px 30px); }
+.fg-fiche-pret .colonne { position: absolute; top: 40px; left: 110px; width: 1px; height: 180px; background: var(--bleu); }
+.fg-fiche-pret .date { position: absolute; left: 22px; font-size: 14px; line-height: 1.3; letter-spacing: 0.28px; }
+.fg-fiche-pret .d1 { top: 50px; color: var(--bleu); }
+.fg-fiche-pret .d2 { top: 82px; color: var(--rouge); transform: rotate(2deg); }
+.fg-fiche-pret .d3 { top: 111px; color: var(--encre-douce); }
+.fg-fiche-pret .note { position: absolute; top: 85px; left: 120px; transform: rotate(4deg); color: var(--encre-douce); font: 400 15px/1.35 var(--manuscrit); }
+.fg-enveloppe-corps, .fg-enveloppe-rabat { position: absolute; left: 0; width: 300px; }
+.fg-enveloppe-corps { top: 1px; height: 249px; }
+.fg-enveloppe-rabat { top: 0; height: 82px; }
+.fg-enveloppe h2 { position: absolute; top: 76px; left: 24px; white-space: nowrap; font: 700 21.4px/1.5 var(--machine); }
+.fg-enveloppe-message { position: absolute; top: 108px; left: 24px; white-space: nowrap; font: 400 45.9px/1.1 var(--serif); }
+.fg-intro { position: absolute; top: 640px; left: calc(50% - 153px); width: 321px; color: var(--papier-clair); font: 400 43.6px/1 var(--serif); }
+.fg-enveloppe-message i, .fg-intro i { font-family: var(--serif); font-style: italic; }
+.fg-etiquette-logo {
+  position: absolute; top: 54px; left: calc(50% - 145px); display: flex; align-items: center; width: 290px; height: 104px;
+  gap: 17px; padding: 14px 18px; transform: rotate(1deg); background: var(--papier-clair);
+  box-shadow: 0 1px 2px rgba(60, 45, 25, 0.12), 0 6px 14px rgba(60, 45, 25, 0.18);
+}
+.fg-etiquette-logo > img { width: 108.5px; height: 74.4px; }
+.fg-etiquette-logo .regle { width: 0.62px; height: 62px; flex: none; background: #1b1a17; }
+.fg-etiquette-logo div { display: flex; flex-direction: column; gap: 4px; white-space: nowrap; }
+.fg-etiquette-logo b { font: 400 13.64px/1.2 'Bodoni Moda', serif; letter-spacing: 5.18px; }
+.fg-etiquette-logo i { color: var(--encre-douce); font: italic 400 10.54px/normal 'Bodoni Moda', serif; }

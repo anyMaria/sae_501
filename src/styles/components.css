@@ -87,7 +87,7 @@
 .fragment-num { font-size: 10px; color: var(--bleu); }
 .fragment-mot { font-family: var(--condense); font-weight: 700; font-size: 24px; letter-spacing: 0.1em; line-height: 1; }
 .fragment.inconnu { background: rgba(232, 224, 204, 0.5); box-shadow: inset 0 1px 3px rgba(60, 45, 25, 0.3); }
-.fragment-mot.inverse { font-family: var(--serif); font-style: italic; font-size: 30px; color: var(--rouge); transform: scaleX(-1); }
+.fragment-mot.inverse { font-family: var(--serif); font-style: italic; font-size: 30px; color: var(--rouge); }
 
 /* ——— Etiquette de bagage ——— */
 .etiquette { position: relative; filter: drop-shadow(0 8px 10px rgba(60, 45, 25, 0.32)); }

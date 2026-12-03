@@ -8,34 +8,38 @@
 export type PlaceId = 'papin' | 'gare' | 'magie' | 'bd' | 'eveche' | 'fondation'
 export type TvColor = 'vert' | 'bleu' | 'rose' | 'jaune' | 'orange' | 'violet' | 'rouge'
 
+export interface Enigme {
+  /** posée par la télé de Papin (ou par le télégramme pour Papin) */
+  question: string
+  /** petit coup de pouce écrit à la main sous la question */
+  aide: string
+  /** réponse écrite, affichée une fois le lieu retrouvé */
+  reponse: string
+}
+
 export interface Place {
   id: PlaceId
-  /** numéro affiché partout (fiche n° 05 / 06 …), comme dans la maquette Figma */
+  /** numéro affiché partout (fiche n° 01 …) = ordre de jeu */
   num: number
   /** [début du titre, mot en italique] */
   titre: [string, string]
   court: string
-  adresse: string // provisoire
-  motsCles: string[] // provisoire
-  histoire: string // provisoire
+  adresse: string
+  motsCles: string[]
+  histoire: string
   photo: string
   /** cadrage de la photo (object-position) */
   photoPos?: string
-  noteIndice: string // provisoire : note rose sur la fiche du lieu
+  /** note rose de la fiche : ce qu'il faut cadrer sur place */
+  noteIndice: string
   oeuvre: { titre: string; artiste: string; image: string; video: string }
   /** fragment gagné quand l'œuvre est retrouvée (dans l'ordre de la phrase finale) */
   fragment: string
   tv: TvColor
-  /** Indice affiché par la télé de Papin pour aller jusqu'à CE lieu (provisoire, Lorem ipsum) */
-  indice: { question: string; aide: string }
+  enigme: Enigme
   /** position sur le plan gravé de Jean (1 pixel = 1 mètre) */
   plan: [number, number]
-  /** chapitre du récit débloqué quand ce lieu est retrouvé (provisoire) */
-  chapitre: { titre: string; texte: string }
 }
-
-const LOREM =
-  'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Texte historique à reprendre de l’étape 3 du dossier.'
 
 /** Ordre de jeu : on commence et on revient toujours à Denis-Papin. */
 export const ORDRE: PlaceId[] = ['papin', 'gare', 'magie', 'bd', 'eveche', 'fondation']
@@ -43,14 +47,15 @@ export const ORDRE: PlaceId[] = ['papin', 'gare', 'magie', 'bd', 'eveche', 'fond
 export const LIEUX: Record<PlaceId, Place> = {
   papin: {
     id: 'papin',
-    num: 5,
+    num: 1,
     titre: ['Escalier ', 'Denis-Papin'],
     court: 'Escalier Denis-Papin',
     adresse: 'Rue Denis-Papin',
-    motsCles: ['Denis Papin', 'vapeur', 'ascension', 'point de vue', 'Loire'],
-    histoire: LOREM,
+    motsCles: ['1862-1865', '120 marches', 'Denis Papin', 'vapeur', 'point de vue'],
+    histoire:
+      'Entre 1862 et 1865, le maire Eugène Riffault fait tailler dans le coteau un escalier monumental pour relier la ville basse à la ville haute. Tout en haut, la statue de Denis Papin, sculptée par Aimé Millet, veille depuis 1880 : l’inventeur blésois de la machine à vapeur regarde la Loire. C’est ici que le dossier Houdin s’ouvre, et ici que vous reviendrez chercher chaque indice.',
     photo: 'img/lieux/papin.jpg',
-    noteIndice: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod.',
+    noteIndice: 'Placez-vous en bas des marches et cadrez la statue tout en haut.',
     oeuvre: {
       titre: 'Pythagoras',
       artiste: 'Nam June Paik',
@@ -59,20 +64,24 @@ export const LIEUX: Record<PlaceId, Place> = {
     },
     fragment: 'CE',
     tv: 'vert',
-    indice: { question: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit ?', aide: 'Lorem ipsum : sed do eiusmod tempor.' },
+    enigme: {
+      question: 'Cent vingt marches, un savant de bronze au sommet, et la Loire derrière vous. Le télégramme vous donne rendez-vous ici.',
+      aide: 'Relisez la dernière ligne du télégramme.',
+      reponse: 'L’escalier Denis-Papin, construit de 1862 à 1865. La statue de l’inventeur de la machine à vapeur le domine depuis 1880.',
+    },
     plan: [1081.9, 630.4],
-    chapitre: { titre: 'Les écrans de Papin', texte: 'LOREM IPSUM DOLOR SIT AMET, CONSECTETUR ADIPISCING ELIT. SED DO EIUSMOD TEMPOR INCIDIDUNT UT LABORE.' },
   },
   gare: {
     id: 'gare',
-    num: 1,
+    num: 2,
     titre: ['Gare de ', 'Blois'],
     court: 'Gare de Blois',
-    adresse: 'Adresse à compléter',
-    motsCles: ['Lorem', 'ipsum', 'dolor', 'sit', 'amet'],
-    histoire: LOREM,
+    adresse: '70 boulevard Daniel-Dupuis',
+    motsCles: ['Paris-Bordeaux', 'voyageurs', 'quais', 'passerelle', 'arrivées'],
+    histoire:
+      'Sur la ligne Paris-Bordeaux, entre Orléans et Tours, la gare de Blois-Chambord voit passer près de deux millions de voyageurs par an. C’est la porte d’entrée de la ville : on y arrive sans regarder, on en repart sans se retourner. Une nouvelle passerelle relie aujourd’hui le centre aux quartiers de l’autre côté des voies.',
     photo: 'img/lieux/gare.jpg',
-    noteIndice: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod.',
+    noteIndice: 'Mettez-vous face au bâtiment des voyageurs et cadrez la façade.',
     oeuvre: {
       titre: 'Leonardo da Vinci',
       artiste: 'Robert Watts',
@@ -81,21 +90,25 @@ export const LIEUX: Record<PlaceId, Place> = {
     },
     fragment: 'QUE VOUS',
     tv: 'bleu',
-    indice: { question: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit ?', aide: 'Lorem ipsum : sed do eiusmod tempor.' },
+    enigme: {
+      question: 'On m’arrive dessus, on me quitte sans un regard. Mes horloges ne mentent jamais et mes rails filent jusqu’à Paris. Où suis-je ?',
+      aide: 'Descendez vers l’ouest et suivez les voies.',
+      reponse: 'La gare de Blois-Chambord, sur la ligne Paris-Bordeaux. Près de deux millions de voyageurs y passent chaque année.',
+    },
     plan: [334.6, 895.0],
-    chapitre: { titre: 'Le néon de la gare', texte: 'LOREM IPSUM DOLOR SIT AMET, CONSECTETUR ADIPISCING ELIT. SED DO EIUSMOD TEMPOR INCIDIDUNT UT LABORE.' },
   },
   magie: {
     id: 'magie',
-    num: 2,
+    num: 3,
     titre: ['Maison de la ', 'Magie'],
     court: 'Maison de la Magie',
-    adresse: 'Adresse à compléter',
-    motsCles: ['Lorem', 'ipsum', 'dolor', 'sit', 'amet'],
-    histoire: LOREM,
+    adresse: '1 bis place du Château',
+    motsCles: ['Robert-Houdin', '1805', 'illusion', 'dragon', 'automates'],
+    histoire:
+      'Face au château royal, cette maison bourgeoise de 1856 est devenue en 1998 la Maison de la Magie Robert-Houdin. L’illusionniste, né à Blois en 1805, est considéré comme le père de la magie moderne. Toutes les demi-heures, un dragon à six têtes sort par les fenêtres de la façade : la ville entière regarde, et personne ne sait vraiment comment il fait.',
     photo: 'img/lieux/magie.jpg',
     photoPos: '50% 40%',
-    noteIndice: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod.',
+    noteIndice: 'Cadrez les fenêtres de la façade, côté place du Château.',
     oeuvre: {
       titre: 'Deck',
       artiste: 'George Brecht',
@@ -104,20 +117,24 @@ export const LIEUX: Record<PlaceId, Place> = {
     },
     fragment: 'CROYEZ',
     tv: 'rose',
-    indice: { question: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit ?', aide: 'Lorem ipsum : sed do eiusmod tempor.' },
+    enigme: {
+      question: 'Face au roi, un illusionniste a gardé sa maison. Toutes les demi-heures, six têtes en sortent par les fenêtres. Allez les voir.',
+      aide: 'Le château n’est pas loin.',
+      reponse: 'La Maison de la Magie Robert-Houdin, ouverte en 1998 face au château. Son dragon à six têtes sort des fenêtres toutes les demi-heures.',
+    },
     plan: [1068.2, 780.7],
-    chapitre: { titre: 'Le tour de cartes', texte: 'LOREM IPSUM DOLOR SIT AMET, CONSECTETUR ADIPISCING ELIT. SED DO EIUSMOD TEMPOR INCIDIDUNT UT LABORE.' },
   },
   bd: {
     id: 'bd',
-    num: 3,
+    num: 4,
     titre: ['Maison de la ', 'BD'],
     court: 'Maison de la BD',
-    adresse: 'Adresse à compléter',
-    motsCles: ['Lorem', 'ipsum', 'dolor', 'sit', 'amet'],
-    histoire: LOREM,
+    adresse: '3 rue des Jacobins',
+    motsCles: ['bd BOUM', 'cases', 'bulles', 'halle Louis-XII', '2015'],
+    histoire:
+      'Ouverte en 2015 au rez-de-chaussée de la halle Louis-XII, la Maison de la BD accueille près de 600 m² d’expositions et d’ateliers. Elle est portée par bd BOUM, l’association qui organise depuis 1984 le festival de bande dessinée de Blois. Ici, les personnages vivent dans des cases et ne parlent qu’en bulles.',
     photo: 'img/lieux/bd.jpg',
-    noteIndice: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod.',
+    noteIndice: 'Cadrez l’entrée, rue des Jacobins.',
     oeuvre: {
       titre: 'The Mills Brothers',
       artiste: 'Al Hansen',
@@ -126,20 +143,24 @@ export const LIEUX: Record<PlaceId, Place> = {
     },
     fragment: 'VOIR',
     tv: 'jaune',
-    indice: { question: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit ?', aide: 'Lorem ipsum : sed do eiusmod tempor.' },
+    enigme: {
+      question: 'Ici, on vit enfermé dans des cases et on parle dans des bulles. Une vieille halle royale les abrite depuis 2015.',
+      aide: 'Cherchez du côté de la rue des Jacobins.',
+      reponse: 'La Maison de la BD, sous la halle Louis-XII, 3 rue des Jacobins. Elle est animée par bd BOUM, l’association du festival de BD de Blois.',
+    },
     plan: [1059.1, 985.8],
-    chapitre: { titre: 'Les silhouettes de papier', texte: 'LOREM IPSUM DOLOR SIT AMET, CONSECTETUR ADIPISCING ELIT. SED DO EIUSMOD TEMPOR INCIDIDUNT UT LABORE.' },
   },
   eveche: {
     id: 'eveche',
-    num: 4,
+    num: 5,
     titre: ['Jardin de l’', 'Évêché'],
     court: 'Jardin de l’Évêché',
-    adresse: 'Adresse à compléter',
-    motsCles: ['Lorem', 'ipsum', 'dolor', 'sit', 'amet'],
-    histoire: LOREM,
+    adresse: 'Accès par la place de l’Hôtel-de-Ville',
+    motsCles: ['terrasses', 'roseraie', 'cathédrale', 'XVIIIe siècle', 'Loire'],
+    histoire:
+      'Quand Blois devient évêché à la fin du XVIIe siècle, la cathédrale Saint-Louis en devient le siège et l’on aménage derrière elle des jardins en terrasses. L’ancien palais épiscopal est aujourd’hui l’hôtel de ville. Depuis la roseraie, la vue file sur les toits, le pont Jacques-Gabriel et la Loire.',
     photo: 'img/lieux/eveche.jpg',
-    noteIndice: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod.',
+    noteIndice: 'Montez sur la terrasse et cadrez la balustrade face à la Loire.',
     oeuvre: {
       titre: 'Tableaux-pièges',
       artiste: 'Daniel Spoerri',
@@ -148,20 +169,24 @@ export const LIEUX: Record<PlaceId, Place> = {
     },
     fragment: 'N’EXISTE',
     tv: 'orange',
-    indice: { question: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit ?', aide: 'Lorem ipsum : sed do eiusmod tempor.' },
+    enigme: {
+      question: 'Derrière la cathédrale, les évêques avaient leur jardin. Montez là où les roses regardent la Loire.',
+      aide: 'Passez par la place de l’Hôtel-de-Ville.',
+      reponse: 'Le jardin de l’Évêché, aménagé en terrasses derrière la cathédrale Saint-Louis. Sa roseraie domine la Loire.',
+    },
     plan: [1444.8, 470.4],
-    chapitre: { titre: 'Le repas figé', texte: 'LOREM IPSUM DOLOR SIT AMET, CONSECTETUR ADIPISCING ELIT. SED DO EIUSMOD TEMPOR INCIDIDUNT UT LABORE.' },
   },
   fondation: {
     id: 'fondation',
     num: 6,
     titre: ['Fondation du ', 'doute'],
     court: 'Fondation du doute',
-    adresse: 'Rue Franciade',
-    motsCles: ['Lorem', 'ipsum', 'dolor', 'sit', 'amet'],
-    histoire: LOREM,
+    adresse: '14 rue de la Paix',
+    motsCles: ['Ben', 'Fluxus', 'Mur des mots', '300 œuvres', 'le doute'],
+    histoire:
+      'Imaginée par l’artiste Ben, la Fondation du doute réunit plus de 300 œuvres d’une cinquantaine d’artistes, la plupart liés au mouvement Fluxus. Sur sa façade, le Mur des mots, commencé en 1995, aligne 300 plaques émaillées. Ici, l’art ne demande pas d’y croire : il apprend à douter de ce que l’on voit.',
     photo: 'img/lieux/fondation.jpg',
-    noteIndice: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod.',
+    noteIndice: 'Cadrez le Mur des mots, dans la cour.',
     oeuvre: {
       titre: 'Art is easy',
       artiste: 'Giuseppe Chiari',
@@ -170,9 +195,12 @@ export const LIEUX: Record<PlaceId, Place> = {
     },
     fragment: 'PAS',
     tv: 'violet',
-    indice: { question: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit ?', aide: 'Lorem ipsum : sed do eiusmod tempor.' },
+    enigme: {
+      question: 'Trois cents plaques émaillées couvrent un mur de mots. Ici, on ne vous demande pas de croire : on vous apprend à douter.',
+      aide: 'Rue de la Paix.',
+      reponse: 'La Fondation du doute, 14 rue de la Paix, imaginée par l’artiste Ben. Son Mur des mots compte 300 plaques émaillées.',
+    },
     plan: [749.5, 458.4],
-    chapitre: { titre: 'La Dernière Illusion', texte: 'LOREM IPSUM DOLOR SIT AMET, CONSECTETUR ADIPISCING ELIT. SED DO EIUSMOD TEMPOR INCIDIDUNT UT LABORE.' },
   },
 }
 
@@ -187,10 +215,11 @@ export const TELEGRAMME = {
   origine: 'BLOIS',
   numero: '501',
   mots: '31',
-  depose: '13 NOV. 1905 – 9 H 41',
+  depose: '13 NOV. 1905 — 9 H 41',
   lignes: [
     'DOSSIER HOUDIN ROUVERT STOP',
-    'LA DERNIÈRE ILLUSION N’A JAMAIS ÉTÉ PRÉSENTÉE STOP',
+    'LA DERNIÈRE ILLUSION N’A JAMAIS',
+    'ÉTÉ PRÉSENTÉE STOP',
     'SIX FRAGMENTS DISPERSÉS DANS BLOIS STOP',
     'VOTRE CONCOURS EST REQUIS STOP',
     'RENDEZ-VOUS ESCALIER DENIS-PAPIN STOP',
@@ -222,9 +251,12 @@ export const FINAL = {
 }
 
 /**
- * Calage GPS du plan gravé (approximatif, à régler sur place).
- * Le plan fait 1802 × 1447 mètres ; (lat, lon) du centre du plan.
+ * Calage GPS du plan de Jean (1 pixel = 1 mètre, nord en haut).
+ * Calé sur les coordonnées publiées de la gare, de l'escalier, du jardin et de la Fondation
+ * (écart de 10 à 40 m) : à vérifier sur place.
  */
-export const GEO = { centreLat: 47.5865, centreLon: 1.3345, largeur: 1802, hauteur: 1447 }
-
-export const CHAPITRE_1 = { titre: 'Le télégramme' }
+export const GEO = { lon0: 1.319225, lat0: 47.593509, mParDegLon: 75023, mParDegLat: 111200 }
+export const versPlan = (lat: number, lon: number): [number, number] => [
+  (lon - GEO.lon0) * GEO.mParDegLon,
+  (GEO.lat0 - lat) * GEO.mParDegLat,
+]

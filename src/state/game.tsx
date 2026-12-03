@@ -4,7 +4,7 @@ import { LIEUX, NB_LIEUX, ORDRE, type Place, type PlaceId } from '../data/conten
 /** Tous les écrans de l'app. */
 export type Screen =
   | 'loading' | 'telegram' | 'dossier' | 'tuto'
-  | 'plan' | 'archives' | 'decrypt' | 'recit'
+  | 'plan' | 'archives' | 'decrypt' | 'enigmes'
   | 'fiche' | 'scan' | 'reveal' | 'found' | 'tv' | 'final'
 
 interface Saved {

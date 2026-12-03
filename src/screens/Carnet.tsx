@@ -1,186 +1,90 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as PEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useGame } from '../state/game'
-import { Bouton, EnTete, Etiquette, Fragment, Icone, Onglets, Provisoire, Ruban, Tampon, type Onglet } from '../components/Papier'
-import { CHAPITRE_1, CITATION_HOUDIN, GEO, LIEUX, NB_LIEUX, ORDRE, TELEGRAMME, type Place } from '../data/content'
-import { base, pad } from '../lib/utils'
+import { Bouton, EnTete, Etiquette, Fragment, Icone, Onglets, Ruban, Tampon, type Onglet } from '../components/Papier'
+import { LIEUX, NB_LIEUX, ORDRE, TELEGRAMME } from '../data/content'
+import { distance, envoyerCarte, positionJoueur, viserCarte } from '../components/Carte3D'
+import { pad } from '../lib/utils'
 
 function useOnglets() {
   const { go } = useGame()
   return (o: Onglet) => go(o)
 }
 
-/* ————————————————————————————— PLAN ————————————————————————————— */
-const W = GEO.largeur, H = GEO.hauteur
-const versPlan = (lat: number, lon: number): [number, number] => [
-  W / 2 + (lon - GEO.centreLon) * Math.cos((GEO.centreLat * Math.PI) / 180) * 111320,
-  H / 2 - (lat - GEO.centreLat) * 110574,
-]
-let geoDemandee = false
-
-interface Vue { x: number; y: number; k: number }
-
+/* ————————————————————————————— PLAN : la carte 3D de Jean, plein écran ————————————————————————————— */
 export function Plan() {
   const { saved, trouves, destination, go, termine } = useGame()
-  const choisir = useOnglets()
-  const fenetre = useRef<HTMLDivElement>(null)
-  const [vue, setVue] = useState<Vue>({ x: 0, y: 0, k: 0.4 })
-  const [taille, setTaille] = useState({ w: 342, h: 360 })
-  const [moi, setMoi] = useState<[number, number] | null>(null)
-  const [choix, setChoix] = useState<Place | null>(null)
-  const pointeurs = useRef(new Map<number, { x: number; y: number }>())
-  const dernier = useRef<{ d?: number; cx?: number; cy?: number }>({})
-  const depart = useMemo<Place>(() => {
-    const trouvesIds = saved.found
-    if (!trouvesIds.length) return LIEUX.papin
-    return saved.phase === 'return' ? LIEUX[trouvesIds[trouvesIds.length - 1]] : LIEUX.papin
-  }, [saved])
-
-  const centrer = useCallback((w = taille.w, h = taille.h) => {
-    const cibles: [number, number][] = []
-    if (destination) cibles.push(destination.plan)
-    if (destination && destination.id !== depart.id) cibles.push(depart.plan)
-    if (!cibles.length) cibles.push(LIEUX.papin.plan)
-    const xs = cibles.map((c) => c[0]), ys = cibles.map((c) => c[1])
-    const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2
-    const etendue = Math.max(Math.max(...xs) - Math.min(...xs), (Math.max(...ys) - Math.min(...ys)) * (w / h)) * 1.5 + 360
-    const k = Math.min(1.2, Math.max(0.3, w / etendue))
-    setVue({ k, x: w / 2 - cx * k, y: (h - 190) / 2 - cy * k })
-  }, [destination, depart, taille.w, taille.h])
-
-  useEffect(() => {
-    const el = fenetre.current
-    if (!el) return
-    const mesurer = () => {
-      const r = el.getBoundingClientRect()
-      setTaille({ w: r.width, h: r.height })
-    }
-    mesurer()
-    const ro = new ResizeObserver(mesurer)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
-  useEffect(() => { centrer() }, [centrer])
-
-  // Localisation : demandée une seule fois, le point bleu guide pendant la marche
-  useEffect(() => {
-    if (!navigator.geolocation || geoDemandee) return
-    geoDemandee = true
-    const id = navigator.geolocation.watchPosition(
-      (p) => setMoi(versPlan(p.coords.latitude, p.coords.longitude)),
-      () => {},
-      { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 },
-    )
-    return () => { navigator.geolocation.clearWatch(id); geoDemandee = false }
-  }, [])
-  const moiVisible = moi && moi[0] > -200 && moi[0] < W + 200 && moi[1] > -200 && moi[1] < H + 200
-
-  /* Pan + pincement + molette */
-  const zoomer = (facteur: number, cx: number, cy: number) =>
-    setVue((v) => {
-      const k = Math.min(2, Math.max(0.25, v.k * facteur))
-      const f = k / v.k
-      return { k, x: cx - (cx - v.x) * f, y: cy - (cy - v.y) * f }
-    })
-  const bas = (e: PEvent) => { fenetre.current?.setPointerCapture(e.pointerId); pointeurs.current.set(e.pointerId, { x: e.clientX, y: e.clientY }); dernier.current = {} }
-  const bouge = (e: PEvent) => {
-    const p = pointeurs.current
-    if (!p.has(e.pointerId)) return
-    const avant = p.get(e.pointerId)!
-    p.set(e.pointerId, { x: e.clientX, y: e.clientY })
-    const r = fenetre.current!.getBoundingClientRect()
-    if (p.size === 1) {
-      setVue((v) => ({ ...v, x: v.x + e.clientX - avant.x, y: v.y + e.clientY - avant.y }))
-    } else if (p.size === 2) {
-      const [a, b] = [...p.values()]
-      const d = Math.hypot(a.x - b.x, a.y - b.y)
-      const cx = (a.x + b.x) / 2 - r.left, cy = (a.y + b.y) / 2 - r.top
-      if (dernier.current.d) zoomer(d / dernier.current.d, cx, cy)
-      dernier.current = { d }
-    }
-  }
-  const haut = (e: PEvent) => { pointeurs.current.delete(e.pointerId); dernier.current = {} }
-
-  const place = (x: number, y: number) => ({ left: x * vue.k + vue.x, top: y * vue.k + vue.y })
-  const dest = destination
-  const o = depart.plan
-  const metres = dest && dest.id !== depart.id ? Math.hypot(dest.plan[0] - o[0], dest.plan[1] - o[1]) : 0
-  const depuisMoi = dest && moiVisible ? Math.hypot(dest.plan[0] - moi![0], dest.plan[1] - moi![1]) : null
-  const m = Math.round(depuisMoi ?? metres * 1.25)
-  const minutes = Math.max(1, Math.round(m / 80))
+  const [ficheOuverte, setFicheOuverte] = useState(false)
+  const [, setTic] = useState(0)
+  const etiquette = useRef<HTMLDivElement>(null)
   const retour = saved.phase === 'return'
   const premier = trouves === 0
-  const titreDest = !dest ? '' : retour || premier ? dest.court : null
+  const dest = destination
 
+  useEffect(() => {
+    const f = (e: Event) => setFicheOuverte(Boolean((e as CustomEvent).detail))
+    const m = () => setTic((n) => n + 1)
+    addEventListener('carte-fiche', f)
+    addEventListener('carte-moi', m)
+    return () => { removeEventListener('carte-fiche', f); removeEventListener('carte-moi', m) }
+  }, [])
+  // à l'ouverture : toute la carte, la prochaine destination bat en rouge
+  useEffect(() => { viserCarte('ensemble') }, [dest])
+  // la fiche de Jean se pose au-dessus de l'étiquette
+  useEffect(() => {
+    const h = etiquette.current?.offsetHeight ?? 0
+    envoyerCarte({ bas: h + 10 })
+  })
+
+  const moi = positionJoueur()
+  const depart = retour && saved.found.length ? LIEUX[saved.found[saved.found.length - 1]] : LIEUX.papin
+  const m = dest ? Math.round((moi ? distance(moi, dest.plan) : distance(depart.plan, dest.plan)) * 1.25 / 10) * 10 : 0
+  const minutes = Math.max(1, Math.round(m / 80))
+  const connu = dest && (saved.found.includes(dest.id) || retour || premier)
   const arriver = () => {
     if (!dest) return
     if (retour) go('tv')
     else go('fiche', dest.id)
   }
+  const pleinEcran = () => {
+    const d = document as Document & { webkitFullscreenElement?: Element }
+    if (document.fullscreenElement || d.webkitFullscreenElement) document.exitFullscreen?.().catch(() => {})
+    else document.documentElement.requestFullscreen?.().catch(() => {})
+  }
 
   return (
-    <section className="ecran plan">
-      <Onglets actif="plan" onChoisir={choisir} />
-      <EnTete debut="Le " italique="parcours" trouves={trouves} />
-      <div className="carte pad">
-        <div className="carte-fenetre" ref={fenetre} onPointerDown={bas} onPointerMove={bouge} onPointerUp={haut} onPointerCancel={haut}
-          onWheel={(e) => { const r = fenetre.current!.getBoundingClientRect(); zoomer(e.deltaY < 0 ? 1.12 : 0.89, e.clientX - r.left, e.clientY - r.top) }}>
-          <div className="carte-monde" style={{ width: W, height: H, transform: `translate(${vue.x}px, ${vue.y}px) scale(${vue.k})` }}>
-            <img src={base('img/plan.svg')} alt="" draggable={false} />
-          </div>
-          <svg className="carte-calque" width={taille.w} height={taille.h} aria-hidden>
-            {dest && metres > 0 && (
-              <>
-                <line x1={o[0] * vue.k + vue.x} y1={o[1] * vue.k + vue.y} x2={dest.plan[0] * vue.k + vue.x} y2={dest.plan[1] * vue.k + vue.y} className="guide" />
-              </>
-            )}
-          </svg>
-          <span className="carte-legende label">Plan de Blois · levé pour le dossier n° 501</span>
-          {saved.found.map((id) => {
-            const l = LIEUX[id]
-            const actif = dest?.id === id
-            return (
-              <button key={id} className={`repere atteint ${actif ? 'actif' : ''}`} style={place(l.plan[0], l.plan[1])} onClick={(e) => { e.stopPropagation(); setChoix(l) }} aria-label={l.court}>
-                <i className="pouls" /><b className="pastille">{pad(l.num)}</b><span className="nom">{l.court}</span>
+    <section className="ecran plan-3d sans-anim">
+      <div className="plan-bas" ref={etiquette}>
+      <div className="plan-outils">
+        <button className="outil" onClick={() => go('archives')}><Icone nom="recit" taille={20} /><span className="label">Carnet</span></button>
+        <button className="outil" onClick={() => viserCarte('ensemble')}><Icone nom="boussole" taille={20} /><span className="label">Tout voir</span></button>
+        <button className="outil" onClick={() => viserCarte('moi')} disabled={!moi}><Icone nom="lieu" taille={20} /><span className="label">Moi</span></button>
+        <button className="outil" onClick={pleinEcran}><Icone nom="plein" taille={20} /><span className="label">Écran</span></button>
+      </div>
+      {!ficheOuverte && (
+        <div className="plan-etiquette">
+          {termine ? (
+            <Etiquette>
+              <p className="label">Dossier complet</p>
+              <h2 className="titre-l">Six lieux <em>retrouvés</em></h2>
+              <Bouton variante="encre" onClick={() => go('final')}>Lire la phrase finale</Bouton>
+            </Etiquette>
+          ) : dest && (
+            <Etiquette>
+              <button className="etiquette-viser" onClick={() => viserCarte('lieu', dest.id)}>
+                <p className="label">{retour ? 'Retour à Denis-Papin' : premier ? 'Point de départ' : 'Prochaine escale'}</p>
+                <h2 className="titre-l">{connu ? <>{dest.titre[0]}<em>{dest.titre[1]}</em></> : <>Lieu n° {pad(dest.num)} : <em>?</em></>}</h2>
               </button>
-            )
-          })}
-          {dest && !saved.found.includes(dest.id) && (
-            <div className="repere actif inconnu" style={place(dest.plan[0], dest.plan[1])}>
-              <i className="pouls" /><b className="pastille"><span>?</span></b>
-            </div>
+              <div className="etiquette-table">
+                <div><span className="label">{moi ? 'Depuis vous' : 'Depuis'}</span><b>{moi ? 'GPS' : depart.id === 'papin' ? 'Papin' : depart.court}</b></div>
+                <div><span className="label">Distance</span><b>{m >= 1000 ? `${(m / 1000).toFixed(1).replace('.', ',')} km` : `${m} m`}</b></div>
+                <div><span className="label">À pied</span><b>{minutes} min</b></div>
+              </div>
+              {!connu && <button className="lien-rouge label" onClick={() => go('enigmes')}>Relire l’énigme →</button>}
+              <Bouton variante="encre" onClick={arriver}>{premier ? 'Je suis à Papin' : retour ? 'Je suis à Papin' : 'Je suis sur place'}</Bouton>
+            </Etiquette>
           )}
-          {moiVisible && <span className="moi" style={place(moi![0], moi![1])} aria-label="Votre position" />}
-          <button className="carte-recentrer" onClick={(e) => { e.stopPropagation(); centrer() }} aria-label="Recentrer la carte"><Icone nom="boussole" /></button>
         </div>
-        {!termine && dest && !choix && (
-          <Etiquette className="carte-etiquette">
-            <p className="label">{retour ? 'Retour à l’escale' : 'Prochaine escale'}</p>
-            <h2 className="titre-l">{titreDest ?? <>Lieu à <em>identifier</em></>}</h2>
-            <div className="etiquette-table">
-              <div><span className="label">Départ</span><b>{depart.id === 'papin' ? 'Papin' : depart.court.replace('Maison de la ', '')}</b></div>
-              <div><span className="label">Parcours</span><b>{m >= 1000 ? `${(m / 1000).toFixed(1).replace('.', ',')} km` : `${m} m`}</b></div>
-              <div><span className="label">Durée</span><b>{minutes} min</b></div>
-            </div>
-            <Bouton variante="encre" onClick={arriver}>{premier ? 'Voir le lieu' : retour ? 'Je suis à Papin' : 'Je suis sur place'}</Bouton>
-          </Etiquette>
-        )}
-        {termine && !choix && (
-          <Etiquette className="carte-etiquette">
-            <p className="label">Dossier complet</p>
-            <h2 className="titre-l">Six lieux <em>retrouvés</em></h2>
-            <Bouton variante="encre" onClick={() => go('final')}>Lire la phrase finale</Bouton>
-          </Etiquette>
-        )}
-        {choix && (
-          <div className="carte-fiche">
-            <button className="carte-fiche-fermer" onClick={() => setChoix(null)} aria-label="Fermer"><Icone nom="fermer" taille={18} /></button>
-            <p className="label" style={{ color: 'var(--bleu)' }}>Lieu n° {pad(choix.num)}</p>
-            <h2 className="titre-m">{choix.titre[0]}<em>{choix.titre[1]}</em></h2>
-            <p className="donnee">Objet Fluxus trouvé : <b>{choix.oeuvre.titre}</b>, {choix.oeuvre.artiste}</p>
-            <p className="donnee">Fragment « {choix.fragment} »</p>
-            <Bouton variante="contour" onClick={() => go('fiche', choix.id)}>Ouvrir la fiche</Bouton>
-          </div>
-        )}
+      )}
       </div>
     </section>
   )
@@ -206,7 +110,7 @@ export function Archives() {
               <button key={l.id} className={`registre-ligne ${ok ? 'ok' : ''}`} disabled={!ok} onClick={() => go('fiche', l.id)}>
                 <span className="donnee num">{pad(l.num)}</span>
                 <span className="registre-oeuvre">
-                  <b>{ok ? l.oeuvre.titre : l.id === 'fondation' ? '?' : '—'}</b>
+                  <b>{ok ? l.oeuvre.titre : '?'}</b>
                   <small className="donnee">{ok ? l.court : 'Lieu à découvrir'}</small>
                 </span>
                 <span className="registre-date" style={{ transform: `rotate(${ANGLES[i % 6]}deg)` }}>{saved.dates[l.id] ?? ''}</span>
@@ -218,7 +122,7 @@ export function Archives() {
           <p className="label">Tampons</p>
           <div className="tampons">
             {ORDRE.map((id, i) => saved.found.includes(id)
-              ? <div key={id} className="tampon-case"><Tampon forme="rond" haut="BLOIS" centre={pad(LIEUX[id].num)} bas={saved.dates[id]} angle={ANGLES[i]} taille={62} frappe={false} style={{ position: 'relative' }} /></div>
+              ? <div key={id} className="tampon-case"><Tampon forme="rond" haut="BLOIS" centre={pad(LIEUX[id].num)} bas={saved.dates[id]} angle={ANGLES[i]} taille={86} frappe={false} style={{ position: 'relative' }} /></div>
               : <div key={id} className="tampon-case vide" />)}
           </div>
         </section>
@@ -270,55 +174,57 @@ export function Decryptage() {
         </div>
         <p className="titre-i phrase">{ORDRE.map((id) => (saved.found.includes(id) ? LIEUX[id].fragment : '____')).join(' · ')}</p>
         <p className="manuscrit note-rouge">{manque > 0 ? `Il manque ${manque} fragment${manque > 1 ? 's' : ''}. La télé vous guidera.` : 'La phrase est complète.'}</p>
-        <Provisoire>mécanique à caler avec Matis</Provisoire>
       </div>
       <div className="bas pad"><Bouton variante="papier" onClick={() => go('archives')}>Retour aux archives</Bouton></div>
     </section>
   )
 }
 
-/* ————————————————————————————— RÉCIT ————————————————————————————— */
-const LUS = 'houdin-lus'
-function lireLus(): string[] { try { return JSON.parse(localStorage.getItem(LUS) ?? '[]') } catch { return [] } }
-
-export function Recit() {
-  const { saved, trouves } = useGame()
+/* ————————————————————————————— ÉNIGMES ————————————————————————————— */
+export function Enigmes() {
+  const { saved, trouves, cible, go } = useGame()
   const choisir = useOnglets()
-  const [ouvert, setOuvert] = useState<string | null>(null)
-  const [lus, setLus] = useState<string[]>(lireLus)
-  const chapitres = useMemo(() => [
-    { id: 'tel', n: 'I', titre: CHAPITRE_1.titre, debloque: true, texte: TELEGRAMME.lignes.join(' ') },
-    ...ORDRE.map((id, i) => ({ id, n: ['II', 'III', 'IV', 'V', 'VI', 'VII'][i], titre: LIEUX[id].chapitre.titre, debloque: saved.found.includes(id), texte: LIEUX[id].chapitre.texte })),
-  ], [saved.found])
-  const ouvrir = (id: string) => {
-    setOuvert(ouvert === id ? null : id)
-    if (!lus.includes(id)) { const n = [...lus, id]; setLus(n); try { localStorage.setItem(LUS, JSON.stringify(n)) } catch { /* ignoré */ } }
-  }
-  const style = (i: number): CSSProperties => ({ ['--rot' as string]: `${[-0.6, 0.5, -0.3, 0.7, -0.5, 0.4, -0.2][i]}deg` })
+  const liste = ORDRE.map((id) => {
+    const l = LIEUX[id]
+    const resolue = saved.found.includes(id)
+    const recue = resolue || id === 'papin' || (cible?.id === id && saved.phase === 'quest')
+    return { l, resolue, recue }
+  })
+  const style = (i: number): CSSProperties => ({ ['--rot' as string]: `${[-0.6, 0.5, -0.3, 0.7, -0.5, 0.4][i]}deg` })
   return (
-    <section className="ecran recit">
-      <Onglets actif="recit" onChoisir={choisir} />
-      <EnTete debut="Le " italique="récit" trouves={trouves} compteur={false} />
-      <p className="donnee pad" style={{ marginTop: 8 }}>{trouves + 1} chapitres déclassifiés sur sept</p>
-      <div className="defile pad recit-liste">
-        {chapitres.map((c, i) => (
-          <article key={c.id} className={`chapitre ${c.debloque ? '' : 'scelle'} ${ouvert === c.id ? 'ouvert' : ''}`} style={style(i)}>
-            <button className="chapitre-tete" disabled={!c.debloque} onClick={() => ouvrir(c.id)}>
-              <span className="chapitre-onglet label">Ch. {c.n}</span>
-              <span className="titre-m">{c.debloque ? c.titre : 'Chapitre scellé'}</span>
-              {c.debloque && !lus.includes(c.id) && <i className="nouveau" aria-label="Nouveau" />}
-              {c.debloque && lus.includes(c.id) && <span className="lu label">Lu</span>}
-              {!c.debloque && <span className="point-q">?</span>}
-            </button>
-            {ouvert === c.id && c.debloque && (
-              <div className="chapitre-texte">
-                <p className="telegraphique">{c.texte}</p>
-                {c.id !== 'tel' && <p className="titre-i">{CITATION_HOUDIN}<br /><span className="donnee">Robert-Houdin</span></p>}
-                {c.id !== 'tel' && <Provisoire />}
-              </div>
+    <section className="ecran enigmes">
+      <Onglets actif="enigmes" onChoisir={choisir} />
+      <EnTete debut="Mes " italique="énigmes" trouves={trouves} compteur={false} />
+      <p className="enigmes-intro pad">{saved.found.length} énigme{saved.found.length > 1 ? 's' : ''} résolue{saved.found.length > 1 ? 's' : ''} sur {NB_LIEUX}. La télé de Papin vous donne la suivante.</p>
+      <div className="defile pad enigmes-liste">
+        {liste.map(({ l, resolue, recue }, i) => (
+          <article key={l.id} className={`enigme ${recue ? '' : 'scellee'} ${resolue ? 'resolue' : ''}`} style={style(i)}>
+            <header className="enigme-tete">
+              <span className="label">Énigme n° {pad(l.num)}</span>
+              {resolue && <span className="enigme-statut label">Résolue · {saved.dates[l.id]}</span>}
+              {recue && !resolue && <span className="enigme-statut label en-cours">En cours</span>}
+            </header>
+            {recue ? (
+              <>
+                <p className="enigme-question">{l.enigme.question}</p>
+                <p className="manuscrit enigme-aide">{l.enigme.aide}</p>
+                {resolue ? (
+                  <div className="enigme-reponse">
+                    <p className="label">Réponse</p>
+                    <p className="enigme-reponse-titre">{l.titre[0]}<em>{l.titre[1]}</em></p>
+                    <p>{l.enigme.reponse}</p>
+                    <button className="lien-rouge label" onClick={() => go('fiche', l.id)}>Ouvrir la fiche →</button>
+                  </div>
+                ) : (
+                  <p className="enigme-attente">Réponse : à trouver sur place. Scannez le lieu pour l’inscrire ici.</p>
+                )}
+              </>
+            ) : (
+              <div className="enigme-scellee"><span className="point-q">?</span><p>La télé de Papin vous donnera cette énigme.</p></div>
             )}
           </article>
         ))}
+        <p className="donnee enigmes-pied">Télégramme reçu : {TELEGRAMME.lignes.join(' ')}</p>
       </div>
     </section>
   )

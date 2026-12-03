@@ -71,12 +71,12 @@ img { display: block; max-width: 100%; user-select: none; -webkit-user-drag: non
 .matiere {
   position: absolute; inset: 0; z-index: 90; pointer-events: none;
   background:
-    radial-gradient(ellipse at center, transparent 58%, rgba(107, 78, 42, 0.16) 100%),
-    url('../assets/texture-papier.jpg') center / 520px;
+    radial-gradient(ellipse at center, transparent 55%, rgba(107, 79, 41, 0.14) 100%),
+    url('../assets/texture-figma.jpg') center / cover;
   mix-blend-mode: multiply;
-  opacity: 0.9;
+  opacity: 0.4;
 }
-.matiere.sombre { opacity: 0.35; }
+.matiere.legere { opacity: 0.18; }
 
 /* ——— Typographie du kit ——— */
 .titre-xl { font-family: var(--serif); font-size: 50px; line-height: 1; letter-spacing: -0.01em; font-weight: 400; }

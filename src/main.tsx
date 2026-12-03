@@ -9,9 +9,12 @@ import '@fontsource/courier-prime/400.css'
 import '@fontsource/courier-prime/700.css'
 import '@fontsource/nothing-you-could-do/400.css'
 import '@fontsource/homemade-apple/400.css'
+import '@fontsource/bodoni-moda/400.css'
+import '@fontsource/bodoni-moda/400-italic.css'
 import './styles/base.css'
 import './styles/components.css'
 import './styles/screens.css'
+import './styles/figma.css'
 import App from './App'
 
 createRoot(document.getElementById('root')!).render(
