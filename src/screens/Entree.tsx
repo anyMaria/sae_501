@@ -131,7 +131,7 @@ export function Tuto() {
       }}
     >
       <div className="tuto-haut pad">
-        <h1 className="tuto-entete grave">Tutoriel <span className="label">{i + 1} / {TUTO.length}</span></h1>
+        <h1 className="tuto-entete grave">Tutoriel</h1>
         <button className="label lien" onClick={() => go('fiche', 'papin')}>Passer</button>
       </div>
       <div className="tuto-carte" key={i}>

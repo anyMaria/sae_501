@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useGame } from '../state/game'
 import { Bouton, EnTete, Etiquette, Fragment, Icone, Onglets, Ruban, Tampon, type Onglet } from '../components/Papier'
-import { LIEUX, NB_LIEUX, ORDRE, TELEGRAMME } from '../data/content'
+import { LIEUX, NB_LIEUX, ORDRE } from '../data/content'
 import { distance, envoyerCarte, positionJoueur, viserCarte } from '../components/Carte3D'
 import { pad } from '../lib/utils'
 
@@ -14,6 +14,7 @@ function useOnglets() {
 export function Plan() {
   const { saved, trouves, destination, go, termine } = useGame()
   const [ficheOuverte, setFicheOuverte] = useState(false)
+  const [plein, setPlein] = useState(false)
   const [, setTic] = useState(0)
   const etiquette = useRef<HTMLDivElement>(null)
   const retour = saved.phase === 'return'
@@ -45,20 +46,38 @@ export function Plan() {
     if (retour) go('tv')
     else go('fiche', dest.id)
   }
-  const pleinEcran = () => {
-    const d = document as Document & { webkitFullscreenElement?: Element }
-    if (document.fullscreenElement || d.webkitFullscreenElement) document.exitFullscreen?.().catch(() => {})
-    else document.documentElement.requestFullscreen?.().catch(() => {})
+  // Plein écran : toute l'interface disparaît, la carte occupe tout l'espace
+  const pleinEcran = (oui: boolean) => {
+    setPlein(oui)
+    envoyerCarte({ plein: oui })
+    if (oui) document.documentElement.requestFullscreen?.().catch(() => {})
+    else if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {})
+  }
+  useEffect(() => () => { envoyerCarte({ plein: false }) }, [])
+  useEffect(() => {
+    const f = () => { if (!document.fullscreenElement && plein) { setPlein(false); envoyerCarte({ plein: false }) } }
+    document.addEventListener('fullscreenchange', f)
+    return () => document.removeEventListener('fullscreenchange', f)
+  }, [plein])
+
+  if (plein) {
+    return (
+      <section className="ecran plan-3d sans-anim">
+        <button className="plan-quitter-plein" onClick={() => pleinEcran(false)} aria-label="Quitter le plein écran"><Icone nom="fermer" taille={20} /></button>
+      </section>
+    )
   }
 
   return (
     <section className="ecran plan-3d sans-anim">
       <div className="plan-bas" ref={etiquette}>
       <div className="plan-outils">
-        <button className="outil" onClick={() => go('archives')}><Icone nom="recit" taille={20} /><span className="label">Carnet</span></button>
-        <button className="outil" onClick={() => viserCarte('ensemble')}><Icone nom="boussole" taille={20} /><span className="label">Tout voir</span></button>
-        <button className="outil" onClick={() => viserCarte('moi')} disabled={!moi}><Icone nom="lieu" taille={20} /><span className="label">Moi</span></button>
-        <button className="outil" onClick={pleinEcran}><Icone nom="plein" taille={20} /><span className="label">Écran</span></button>
+        <button className="outil-carnet" onClick={() => go('archives')}><Icone nom="recit" taille={22} /><span>Carnet</span></button>
+        <span className="plan-outils-groupe">
+          <button className="outil" onClick={() => viserCarte('ensemble')}><Icone nom="boussole" taille={20} /><span className="label">Tout voir</span></button>
+          <button className="outil" onClick={() => viserCarte('moi')} disabled={!moi}><Icone nom="lieu" taille={20} /><span className="label">Moi</span></button>
+          <button className="outil" onClick={() => pleinEcran(true)}><Icone nom="plein" taille={20} /><span className="label">Plein écran</span></button>
+        </span>
       </div>
       {!ficheOuverte && (
         <div className="plan-etiquette">
@@ -79,7 +98,7 @@ export function Plan() {
                 <div><span className="label">Distance</span><b>{m >= 1000 ? `${(m / 1000).toFixed(1).replace('.', ',')} km` : `${m} m`}</b></div>
                 <div><span className="label">À pied</span><b>{minutes} min</b></div>
               </div>
-              {!connu && <button className="lien-rouge label" onClick={() => go('enigmes')}>Relire l’énigme →</button>}
+              {!connu && <Bouton variante="contour" icone="recit" onClick={() => go('enigmes')}>Relire l’énigme</Bouton>}
               <Bouton variante="encre" onClick={arriver}>{premier ? 'Je suis à Papin' : retour ? 'Je suis à Papin' : 'Je suis sur place'}</Bouton>
             </Etiquette>
           )}
@@ -99,7 +118,7 @@ export function Archives() {
   return (
     <section className="ecran archives">
       <Onglets actif="archives" onChoisir={choisir} />
-      <EnTete debut="Mes " italique="archives" trouves={trouves} />
+      <EnTete debut="Archives" italique="" trouves={trouves} />
       <div className="defile pad archives-corps">
         <article className="registre">
           <p className="manuscrit registre-titre">Parcours Blois</p>
@@ -173,7 +192,7 @@ export function Decryptage() {
           })}
         </div>
         <p className="titre-i phrase">{ORDRE.map((id) => (saved.found.includes(id) ? LIEUX[id].fragment : '____')).join(' · ')}</p>
-        <p className="manuscrit note-rouge">{manque > 0 ? `Il manque ${manque} fragment${manque > 1 ? 's' : ''}. La télé vous guidera.` : 'La phrase est complète.'}</p>
+        <p className="manuscrit note-rouge">{manque > 0 ? `Il manque ${manque} fragment${manque > 1 ? 's' : ''}. Denis Papin vous guidera.` : 'La phrase est complète.'}</p>
       </div>
       <div className="bas pad"><Bouton variante="papier" onClick={() => go('archives')}>Retour aux archives</Bouton></div>
     </section>
@@ -181,6 +200,9 @@ export function Decryptage() {
 }
 
 /* ————————————————————————————— ÉNIGMES ————————————————————————————— */
+/** Les sept premiers mots, pour donner envie d'ouvrir la fiche. */
+const septMots = (t: string) => { const m = t.split(/\s+/); return m.length > 7 ? m.slice(0, 7).join(' ').replace(/[,.;:]$/, '') + '…' : t }
+
 export function Enigmes() {
   const { saved, trouves, cible, go } = useGame()
   const choisir = useOnglets()
@@ -194,8 +216,7 @@ export function Enigmes() {
   return (
     <section className="ecran enigmes">
       <Onglets actif="enigmes" onChoisir={choisir} />
-      <EnTete debut="Mes " italique="énigmes" trouves={trouves} compteur={false} />
-      <p className="enigmes-intro pad">{saved.found.length} énigme{saved.found.length > 1 ? 's' : ''} résolue{saved.found.length > 1 ? 's' : ''} sur {NB_LIEUX}. La télé de Papin vous donne la suivante.</p>
+      <EnTete debut="Énigmes" italique="" trouves={trouves} />
       <div className="defile pad enigmes-liste">
         {liste.map(({ l, resolue, recue }, i) => (
           <article key={l.id} className={`enigme ${recue ? '' : 'scellee'} ${resolue ? 'resolue' : ''}`} style={style(i)}>
@@ -209,22 +230,22 @@ export function Enigmes() {
                 <p className="enigme-question">{l.enigme.question}</p>
                 <p className="manuscrit enigme-aide">{l.enigme.aide}</p>
                 {resolue ? (
-                  <div className="enigme-reponse">
+                  <button className="enigme-reponse" onClick={() => go('fiche', l.id)}>
                     <p className="label">Réponse</p>
                     <p className="enigme-reponse-titre">{l.titre[0]}<em>{l.titre[1]}</em></p>
-                    <p>{l.enigme.reponse}</p>
-                    <button className="lien-rouge label" onClick={() => go('fiche', l.id)}>Ouvrir la fiche →</button>
-                  </div>
+                    <p className="enigme-reponse-oeuvre">Œuvre : <b>{l.oeuvre.titre}</b>, {l.oeuvre.artiste}</p>
+                    <p>{septMots(l.enigme.reponse)}</p>
+                    <span className="lien-rouge label">Lire la fiche →</span>
+                  </button>
                 ) : (
-                  <p className="enigme-attente">Réponse : à trouver sur place. Scannez le lieu pour l’inscrire ici.</p>
+                  <p className="enigme-attente">?</p>
                 )}
               </>
             ) : (
-              <div className="enigme-scellee"><span className="point-q">?</span><p>La télé de Papin vous donnera cette énigme.</p></div>
+              <div className="enigme-scellee"><span className="point-q">?</span><p>Denis Papin vous guidera.</p></div>
             )}
           </article>
         ))}
-        <p className="donnee enigmes-pied">Télégramme reçu : {TELEGRAMME.lignes.join(' ')}</p>
       </div>
     </section>
   )

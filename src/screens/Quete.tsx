@@ -26,8 +26,24 @@ export function Fiche() {
         <ul className="mots">
           {lieu.motsCles.map((m) => <li key={m} className="label">{m}</li>)}
         </ul>
+        {retrouve ? (
+          <section className="fiche-bloc-oeuvre">
+            <p className="label">L’œuvre retrouvée ici</p>
+            <div className="fiche-bloc-oeuvre-haut">
+              <img src={base(lieu.oeuvre.image)} alt={lieu.oeuvre.titre} />
+              <div><h2 className="titre-m"><em>{lieu.oeuvre.titre}</em></h2><p className="donnee">{lieu.oeuvre.artiste}</p></div>
+            </div>
+            <p>{lieu.oeuvre.description}</p>
+          </section>
+        ) : (
+          <section className="fiche-bloc-oeuvre cachee">
+            <p className="label">L’œuvre cachée ici</p>
+            <p className="fiche-oeuvre-q">?</p>
+            <p className="donnee">Scannez le lieu pour la révéler.</p>
+          </section>
+        )}
         <hr className="filet" />
-        <p>{lieu.histoire}</p>
+        <p className="fiche-histoire">{lieu.histoire}</p>
         <NoteIndice>{lieu.noteIndice}</NoteIndice>
       </div>
       <div className="bas pad">
@@ -279,6 +295,7 @@ export function Trouve() {
             <div><dt className="label">Fonds</dt><dd>Fondation du doute</dd></div>
             <div><dt className="label">Retrouvée le</dt><dd>{date}</dd></div>
           </dl>
+          <p className="fiche-oeuvre-texte">{lieu.oeuvre.description}</p>
           <svg className="signature-dessin" viewBox="0 0 140 40" aria-hidden><path d="M4 28c10-22 14-24 12-6-2 14 8 6 14-6 2 8 10 8 18-2-4 10 4 12 14 2l-2 8c10-8 16-10 22-8 8 4 18-8 30-10" fill="none" stroke="#23211d" strokeWidth="1.4" strokeLinecap="round" /></svg>
           <Tampon forme="rond" haut="BLOIS · ARCHIVES ·" centre="RETROUVÉE" bas={date} angle={9} taille={98} frappe delai={0.5} className="trouve-tampon" style={{ right: -10, bottom: -22 }} />
         </article>
@@ -350,15 +367,17 @@ export function TeleIndice() {
           <article className="cartel simple" style={{ opacity: etape === 'allume' ? 1 : 0 }}>
             <p className="label tele-lab"><b />Transmission</p>
             <h2 className="titre-m"><em>Approchez-vous</em> de l’écran</h2>
-            <p className="donnee">Touchez la télé pour entrer dans l’image. Elle vous montrera où aller ensuite.</p>
+            <p className="donnee">Touchez l’écran pour entrer dans l’image : Denis Papin vous guidera vers la suite.</p>
           </article>
         </>
       )}
       {surEcran && (
         <>
-          <div className="tv-image" ref={flash}>
-            <img src={base(prochain.photo)} alt="" className={etape === 'image' ? 'vif' : 'terne'} style={{ objectPosition: prochain.photoPos }} />
-          </div>
+          {etape === 'image' && (
+            <div className="tv-image" ref={flash}>
+              <img src={base(prochain.photo)} alt="" className="vif" style={{ objectPosition: prochain.photoPos }} />
+            </div>
+          )}
           <div className="tv-teinte" />
           <div className="tv-lignes" />
           <div className="tv-roulis" />
@@ -378,7 +397,7 @@ export function TeleIndice() {
             <article className="cartel simple escale">
               <p className="label" style={{ color: 'var(--bleu)' }}>Prochaine escale</p>
               <h2 className="titre-l">Lieu à <em>identifier</em></h2>
-              <p className="donnee">L’énigme est rangée dans l’onglet Énigmes de votre carnet.</p>
+              <p className="donnee">L’énigme est rangée dans l’onglet Énigmes.</p>
               <Bouton variante="encre" icone="fleche" onClick={() => { voirTele(); go('plan') }}>Prendre la route</Bouton>
             </article>
           )}

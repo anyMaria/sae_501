@@ -23,8 +23,10 @@ export function Carte3D() {
   const { screen, saved, cible, destination, go } = useGame()
   const ref = useRef<HTMLIFrameElement>(null)
   const visible = screen === 'plan'
+  // Préchargement : la carte se grave en arrière-plan dès la fin de l'introduction,
+  // pour être prête quand on ouvre le plan.
   const ouverte = useRef(false)
-  if (visible) ouverte.current = true
+  if (visible || saved.introDone || !['loading', 'telegram', 'dossier', 'tuto'].includes(screen)) ouverte.current = true
 
   // Messages venant de la carte
   useEffect(() => {
@@ -60,6 +62,8 @@ export function Carte3D() {
   }, [visible])
 
   useEffect(() => { cadre = ref.current })
+  // cachée : elle ne calcule plus rien
+  useEffect(() => { envoyerCarte({ pause: !visible }) }, [visible])
 
   if (!ouverte.current) return null
   return (
@@ -68,7 +72,9 @@ export function Carte3D() {
       className="carte3d"
       src={base('carte/index.html')}
       title="Plan de Blois en relief"
-      style={{ display: visible ? 'block' : 'none' }}
+      style={visible ? undefined : { visibility: 'hidden', pointerEvents: 'none', zIndex: -1 }}
+      aria-hidden={!visible}
+      tabIndex={visible ? 0 : -1}
       allow="fullscreen"
     />
   )

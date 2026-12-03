@@ -32,7 +32,7 @@ export interface Place {
   photoPos?: string
   /** note rose de la fiche : ce qu'il faut cadrer sur place */
   noteIndice: string
-  oeuvre: { titre: string; artiste: string; image: string; video: string }
+  oeuvre: { titre: string; artiste: string; image: string; video: string; description: string }
   /** fragment gagné quand l'œuvre est retrouvée (dans l'ordre de la phrase finale) */
   fragment: string
   tv: TvColor
@@ -53,7 +53,7 @@ export const LIEUX: Record<PlaceId, Place> = {
     adresse: 'Rue Denis-Papin',
     motsCles: ['1862-1865', '120 marches', 'Denis Papin', 'vapeur', 'point de vue'],
     histoire:
-      'Entre 1862 et 1865, le maire Eugène Riffault fait tailler dans le coteau un escalier monumental pour relier la ville basse à la ville haute. Tout en haut, la statue de Denis Papin, sculptée par Aimé Millet, veille depuis 1880 : l’inventeur blésois de la machine à vapeur regarde la Loire. C’est ici que le dossier Houdin s’ouvre, et ici que vous reviendrez chercher chaque indice.',
+      'Escalier monumental taillé dans le coteau entre 1862 et 1865, il relie la ville basse à la ville haute. En haut, la statue de Denis Papin, l’inventeur blésois de la machine à vapeur, regarde la Loire.',
     photo: 'img/lieux/papin.jpg',
     noteIndice: 'Placez-vous en bas des marches et cadrez la statue tout en haut.',
     oeuvre: {
@@ -61,6 +61,8 @@ export const LIEUX: Record<PlaceId, Place> = {
       artiste: 'Nam June Paik',
       image: 'img/oeuvres/pythagoras.jpg',
       video: 'video/papin.mp4',
+      description:
+        'Un escalier de petits téléviseurs, encadré de néons rouges, bleus et verts qui dessinent des carrés : comme si le théorème de Pythagore devenait une sculpture qui clignote. Nam June Paik, pionnier de l’art vidéo, a fait de la télévision un matériau d’artiste. L’œuvre, datée de 1989, est présentée dans les collections de la Fondation du doute.',
     },
     fragment: 'CE',
     tv: 'vert',
@@ -79,7 +81,7 @@ export const LIEUX: Record<PlaceId, Place> = {
     adresse: '70 boulevard Daniel-Dupuis',
     motsCles: ['Paris-Bordeaux', 'voyageurs', 'quais', 'passerelle', 'arrivées'],
     histoire:
-      'Sur la ligne Paris-Bordeaux, entre Orléans et Tours, la gare de Blois-Chambord voit passer près de deux millions de voyageurs par an. C’est la porte d’entrée de la ville : on y arrive sans regarder, on en repart sans se retourner. Une nouvelle passerelle relie aujourd’hui le centre aux quartiers de l’autre côté des voies.',
+      'Sur la ligne Paris-Bordeaux, la gare de Blois-Chambord voit passer près de deux millions de voyageurs par an.',
     photo: 'img/lieux/gare.jpg',
     noteIndice: 'Mettez-vous face au bâtiment des voyageurs et cadrez la façade.',
     oeuvre: {
@@ -87,6 +89,8 @@ export const LIEUX: Record<PlaceId, Place> = {
       artiste: 'Robert Watts',
       image: 'img/oeuvres/leonardo.jpg',
       video: 'video/gare.mp4',
+      description:
+        'Le nom du plus célèbre des peintres, écrit en néons de couleur comme l’enseigne d’un magasin. Robert Watts (1923-1988), membre de Fluxus, aimait détourner les objets du quotidien : ici, un génie de la Renaissance devient une simple lumière qui clignote.',
     },
     fragment: 'QUE VOUS',
     tv: 'bleu',
@@ -105,7 +109,7 @@ export const LIEUX: Record<PlaceId, Place> = {
     adresse: '1 bis place du Château',
     motsCles: ['Robert-Houdin', '1805', 'illusion', 'dragon', 'automates'],
     histoire:
-      'Face au château royal, cette maison bourgeoise de 1856 est devenue en 1998 la Maison de la Magie Robert-Houdin. L’illusionniste, né à Blois en 1805, est considéré comme le père de la magie moderne. Toutes les demi-heures, un dragon à six têtes sort par les fenêtres de la façade : la ville entière regarde, et personne ne sait vraiment comment il fait.',
+      'Face au château, la maison de Robert-Houdin, né à Blois en 1805, ouverte au public en 1998. Toutes les demi-heures, un dragon à six têtes sort de ses fenêtres.',
     photo: 'img/lieux/magie.jpg',
     photoPos: '50% 40%',
     noteIndice: 'Cadrez les fenêtres de la façade, côté place du Château.',
@@ -114,6 +118,8 @@ export const LIEUX: Record<PlaceId, Place> = {
       artiste: 'George Brecht',
       image: 'img/oeuvres/deck.jpg',
       video: 'video/magie.mp4',
+      description:
+        'Une petite boîte, et dedans un jeu de 60 cartes : chacune montre une image différente d’un côté et la même image de cheveux de l’autre. Avec ce « Flux Game », George Brecht glisse l’art dans un objet qu’on prend en main et qu’on manipule, comme un tour de cartes.',
     },
     fragment: 'CROYEZ',
     tv: 'rose',
@@ -132,7 +138,7 @@ export const LIEUX: Record<PlaceId, Place> = {
     adresse: '3 rue des Jacobins',
     motsCles: ['bd BOUM', 'cases', 'bulles', 'halle Louis-XII', '2015'],
     histoire:
-      'Ouverte en 2015 au rez-de-chaussée de la halle Louis-XII, la Maison de la BD accueille près de 600 m² d’expositions et d’ateliers. Elle est portée par bd BOUM, l’association qui organise depuis 1984 le festival de bande dessinée de Blois. Ici, les personnages vivent dans des cases et ne parlent qu’en bulles.',
+      'Ouverte en 2015 sous la halle Louis-XII, la Maison de la BD est animée par bd BOUM, l’association du festival de bande dessinée de Blois.',
     photo: 'img/lieux/bd.jpg',
     noteIndice: 'Cadrez l’entrée, rue des Jacobins.',
     oeuvre: {
@@ -140,6 +146,8 @@ export const LIEUX: Record<PlaceId, Place> = {
       artiste: 'Al Hansen',
       image: 'img/oeuvres/mills.jpg',
       video: 'video/bd.mp4',
+      description:
+        'Vingt-cinq silhouettes de femmes découpées dans du papier de couleur, rangées comme les cases d’une planche. Al Hansen (1927-1995), membre de Fluxus et élève de John Cage, a décliné toute sa vie la figure de la Vénus de Willendorf. Le titre fait un clin d’œil aux Mills Brothers, quatuor vocal américain.',
     },
     fragment: 'VOIR',
     tv: 'jaune',
@@ -158,7 +166,7 @@ export const LIEUX: Record<PlaceId, Place> = {
     adresse: 'Accès par la place de l’Hôtel-de-Ville',
     motsCles: ['terrasses', 'roseraie', 'cathédrale', 'XVIIIe siècle', 'Loire'],
     histoire:
-      'Quand Blois devient évêché à la fin du XVIIe siècle, la cathédrale Saint-Louis en devient le siège et l’on aménage derrière elle des jardins en terrasses. L’ancien palais épiscopal est aujourd’hui l’hôtel de ville. Depuis la roseraie, la vue file sur les toits, le pont Jacques-Gabriel et la Loire.',
+      'Derrière la cathédrale Saint-Louis, les anciennes terrasses des évêques et leur roseraie dominent la Loire.',
     photo: 'img/lieux/eveche.jpg',
     noteIndice: 'Montez sur la terrasse et cadrez la balustrade face à la Loire.',
     oeuvre: {
@@ -166,6 +174,8 @@ export const LIEUX: Record<PlaceId, Place> = {
       artiste: 'Daniel Spoerri',
       image: 'img/oeuvres/pieges.jpg',
       video: 'video/eveche.mp4',
+      description:
+        'Les restes d’un vrai repas, assiettes, verres, couverts et miettes, collés sur la table, puis la table accrochée au mur. Depuis 1960, Daniel Spoerri (1930-2024) « piège » ainsi un instant éphémère pour en faire un tableau.',
     },
     fragment: 'N’EXISTE',
     tv: 'orange',
@@ -184,7 +194,7 @@ export const LIEUX: Record<PlaceId, Place> = {
     adresse: '14 rue de la Paix',
     motsCles: ['Ben', 'Fluxus', 'Mur des mots', '300 œuvres', 'le doute'],
     histoire:
-      'Imaginée par l’artiste Ben, la Fondation du doute réunit plus de 300 œuvres d’une cinquantaine d’artistes, la plupart liés au mouvement Fluxus. Sur sa façade, le Mur des mots, commencé en 1995, aligne 300 plaques émaillées. Ici, l’art ne demande pas d’y croire : il apprend à douter de ce que l’on voit.',
+      'Imaginée par l’artiste Ben, la Fondation du doute réunit plus de 300 œuvres liées au mouvement Fluxus. Sur sa façade, le Mur des mots aligne 300 plaques émaillées.',
     photo: 'img/lieux/fondation.jpg',
     noteIndice: 'Cadrez le Mur des mots, dans la cour.',
     oeuvre: {
@@ -192,6 +202,8 @@ export const LIEUX: Record<PlaceId, Place> = {
       artiste: 'Giuseppe Chiari',
       image: 'img/oeuvres/art-is-easy.jpg',
       video: 'video/fondation.mp4',
+      description:
+        'Trois mots en capitales dans un cadre, comme une pancarte de manifestation. Giuseppe Chiari (1926-2007), musicien florentin entré dans Fluxus en 1962, voulait sortir l’art des musées : pour lui, tout le monde peut en faire.',
     },
     fragment: 'PAS',
     tv: 'violet',

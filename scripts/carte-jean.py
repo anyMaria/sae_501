@@ -50,6 +50,7 @@ STYLE_JEU = """
 .plume { transition: opacity .4s; }
 .plume::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; border: 1.2px solid var(--rouge); animation: pouls 2s ease-out infinite; }
 @media (max-width: 700px) { .fiche { bottom: var(--bas, 14px); } }
+body.plein .cartouche, body.plein .boussole, body.plein .fragments, body.plein .fiche { opacity: 0 !important; pointer-events: none !important; transition: opacity .3s; }
 """
 remplace("@media (prefers-reduced-motion: reduce) {\n  .repere.actif", STYLE_JEU + "@media (prefers-reduced-motion: reduce) {\n  .repere.actif")
 
@@ -80,7 +81,7 @@ src = src[:a] + memoire + r"""// ——— Mode jeu : l'application envoie l'ét
 const PAPIN = LIEUX.findIndex((l) => l.id === "papin");
 const ORDRE_JEU = LIEUX.map((l, i) => i).sort((a, b) => LIEUX[a].num - LIEUX[b].num);
 const ETAT = { trouves: [], cible: -1, moi: null, vue: "ensemble", focus: -1, bas: 0 };
-let fiche = -1, zoom = 1;
+let fiche = -1, zoom = 1, pause = false;
 const parent_ = window.parent !== window ? window.parent : null;
 const envoyer = (m) => parent_ && parent_.postMessage({ source: "carte-houdin", ...m }, location.origin);
 
@@ -132,7 +133,7 @@ function ouvrirFiche(i) {
   if (i >= 0) { remplirFiche(i); ETAT.vue = "lieu"; ETAT.focus = i; }
   envoyer({ type: "fiche", ouverte: i >= 0 });
 }
-toile.addEventListener("click", () => fiche >= 0 && ouvrirFiche(-1));
+toile.addEventListener("click", () => { if (!glisse && fiche >= 0) ouvrirFiche(-1); });
 
 addEventListener("message", (e) => {
   if (e.origin !== location.origin || !e.data || e.data.source !== "app-houdin") return;
@@ -142,7 +143,11 @@ addEventListener("message", (e) => {
   if ("cible" in m) ETAT.cible = m.cible ? ids.indexOf(m.cible) : -1;
   if ("moi" in m) ETAT.moi = m.moi;
   if ("bas" in m) document.body.style.setProperty("--bas", `${m.bas}px`);
+  if ("pause" in m) { pause = m.pause; if (!pause) { dimensionner(); sale = true; } }
+  if ("plein" in m) { document.body.classList.toggle("plein", m.plein); if (m.plein && fiche >= 0) ouvrirFiche(-1); }
+  sale = true;
   if (m.vue) {
+    pan.x = 0; pan.y = 0; zoom = 1; capOffset = 0;
     ETAT.vue = m.vue;
     ETAT.focus = m.focus ? ids.indexOf(m.focus) : ETAT.cible;
     if (m.vue !== "lieu" && fiche >= 0) ouvrirFiche(-1);
@@ -150,30 +155,64 @@ addEventListener("message", (e) => {
   if (fiche >= 0) remplirFiche(fiche);
 });
 
-// Rotation au glisser (comme chez Jean), pincer ou molette pour zoomer
+// Un doigt (ou la souris) : déplacer la carte. Deux doigts : pincer pour zoomer, tourner pour pivoter.
+// Molette : zoom. Maj + glisser à la souris : pivoter.
 let capOffset = 0;
+const pan = { x: 0, y: 0 };
 const doigts = new Map();
-let ecartPrec = 0;
-toile.addEventListener("pointerdown", (e) => { doigts.set(e.pointerId, e.clientX + "," + e.clientY); toile.classList.add("saisi"); toile.setPointerCapture(e.pointerId); ecartPrec = 0; });
-toile.addEventListener("pointermove", (e) => {
-  if (!doigts.has(e.pointerId)) return;
-  const [px] = doigts.get(e.pointerId).split(",").map(Number);
-  doigts.set(e.pointerId, e.clientX + "," + e.clientY);
-  if (doigts.size === 1) { capOffset += (e.clientX - px) * .005; return; }
-  const [a, b] = [...doigts.values()].map((v) => v.split(",").map(Number));
-  const ecart = Math.hypot(a[0] - b[0], a[1] - b[1]);
-  if (ecartPrec) zoom = borne(zoom * ecartPrec / ecart, .35, 2.6);
-  ecartPrec = ecart;
+let deuxPrec = null, glisse = false, sale = true;
+const deuxDoigts = () => {
+  const [a, b] = [...doigts.values()];
+  return { ecart: Math.hypot(a.x - b.x, a.y - b.y), angle: Math.atan2(b.y - a.y, b.x - a.x) };
+};
+toile.addEventListener("pointerdown", (e) => {
+  doigts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  toile.classList.add("saisi"); toile.setPointerCapture(e.pointerId);
+  deuxPrec = doigts.size === 2 ? deuxDoigts() : null;
+  glisse = false;
 });
-const relacher = (e) => { doigts.delete(e.pointerId); ecartPrec = 0; if (!doigts.size) toile.classList.remove("saisi"); };
+toile.addEventListener("pointermove", (e) => {
+  const prec = doigts.get(e.pointerId);
+  if (!prec) return;
+  const dx = e.clientX - prec.x, dy = e.clientY - prec.y;
+  doigts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  sale = true;
+  if (doigts.size === 1) {
+    if (Math.abs(dx) + Math.abs(dy) > 0) glisse = true;
+    if (e.shiftKey) { capOffset += dx * .005; return; }
+    const mpp = 2 * vise.d * Math.tan(FOV / 2) / innerHeight;
+    const c = Math.cos(vise.cap), sn = Math.sin(vise.cap), si = Math.max(.4, Math.sin(vise.incl));
+    pan.x += (-c * dx - sn * dy / si) * mpp;
+    pan.y += (sn * dx - c * dy / si) * mpp;
+    return;
+  }
+  if (doigts.size === 2) {
+    const m = deuxDoigts();
+    if (deuxPrec) {
+      zoom = borne(zoom * deuxPrec.ecart / m.ecart, .3, 2.8);
+      let da = m.angle - deuxPrec.angle;
+      if (da > Math.PI) da -= 2 * Math.PI;
+      if (da < -Math.PI) da += 2 * Math.PI;
+      capOffset -= da;
+    }
+    deuxPrec = m;
+    glisse = true;
+  }
+});
+const relacher = (e) => {
+  doigts.delete(e.pointerId);
+  deuxPrec = doigts.size === 2 ? deuxDoigts() : null;
+  if (!doigts.size) toile.classList.remove("saisi");
+};
 toile.addEventListener("pointerup", relacher);
 toile.addEventListener("pointercancel", relacher);
-toile.addEventListener("wheel", (e) => { e.preventDefault(); zoom = borne(zoom * (e.deltaY > 0 ? 1.1 : .91), .35, 2.6); }, { passive: false });
+toile.addEventListener("wheel", (e) => { e.preventDefault(); sale = true; zoom = borne(zoom * (e.deltaY > 0 ? 1.1 : .91), .3, 2.8); }, { passive: false });
+addEventListener("resize", () => { sale = true; });
 
 // Caméra : cible au sol, distance, inclinaison, cap
 const FOV = THREE.MathUtils.degToRad(32);
 const vise = { x: W / 2, y: H / 2, d: 4200, incl: 1.35, cap: 0 };
-let premiereImage = true, vuePrec = "";
+let premiereImage = true, vuePrec = "", solVu = false;
 
 function plan(x, y, d, incl, cap, decaler) {
   if (!decaler) return { x, y, d, incl, cap };
@@ -187,10 +226,14 @@ function plan(x, y, d, incl, cap, decaler) {
   return { x: x - Math.cos(cap) * glisse, y: y + Math.sin(cap) * glisse, d, incl, cap };
 }
 
+let memoirePrec = "";
 function image() {
+  requestAnimationFrame(image);
+  if (pause || !innerWidth || !innerHeight) return;
+  if (rendu.domElement.width !== Math.round(innerWidth * rendu.getPixelRatio())) { dimensionner(); sale = true; }
   const mobile = innerWidth <= 700;
   const vue = ETAT.vue + ETAT.focus;
-  if (vue !== vuePrec) { vuePrec = vue; zoom = 1; }
+  if (vue !== vuePrec) { vuePrec = vue; zoom = 1; pan.x = 0; pan.y = 0; capOffset = 0; sale = true; }
   const cap = -.2 + capOffset;
   const dProche = (mobile ? 520 : 340) * zoom;
   let cible;
@@ -206,9 +249,15 @@ function image() {
     cible = { x: cx, y: cy + 40, d: Math.max(dW, dH, mobile ? 1600 : 1200) * zoom, incl: 1.0, cap };
   }
 
-  const lissage = premiereImage || mouvementReduit ? 1 : .08;
+  cible.x += pan.x; cible.y += pan.y;
+  const lissage = premiereImage || mouvementReduit ? 1 : doigts.size ? .35 : .08;
   premiereImage = false;
-  for (const k in vise) vise[k] += (cible[k] - vise[k]) * lissage;
+  let ecart = 0;
+  for (const k in vise) { const d = (cible[k] - vise[k]) * lissage; vise[k] += d; ecart += Math.abs(d); }
+  // la carte est immobile : on ne redessine rien (économise la batterie et garde le téléphone fluide)
+  const halosStables = halos.every((h, i) => Math.abs((ETAT.trouves.includes(i) ? 1 : 0) - h.v) < .002);
+  if (!sale && ecart < .01 && halosStables && sol.visible === solVu) return;
+  sale = false; solVu = sol.visible;
 
   const [tx, tz] = versMonde(vise.x, vise.y);
   const ty = altitude(vise.x, vise.y);
@@ -218,7 +267,8 @@ function image() {
 
   // l'encre revient autour des lieux retrouvés ; l'itinéraire de Jean reste en pointillé
   halos.forEach((h, i) => { h.v += ((ETAT.trouves.includes(i) ? 1 : 0) - h.v) * (mouvementReduit ? 1 : .06); });
-  dessinerMemoire(0, ETAT.trouves.length >= LIEUX.length ? .6 : 0);
+  const cleMemoire = halos.map((h) => h.v.toFixed(3)).join() + ETAT.trouves.length;
+  if (cleMemoire !== memoirePrec) { memoirePrec = cleMemoire; dessinerMemoire(0, ETAT.trouves.length >= LIEUX.length ? .6 : 0); }
   const mpp = 2 * vise.d * Math.tan(FOV / 2) / innerHeight;
   ruban.uniforms.uProgres.value = 0;
   ruban.uniforms.uLargeur.value = 3.2 * mpp;
@@ -245,14 +295,18 @@ function image() {
   $("#barre").style.width = `${metres / mpp}px`;
   $("#echelle-m").textContent = metres;
   $("#rose").style.transform = `rotate(${THREE.MathUtils.radToDeg(vise.cap)}deg)`;
-
-  requestAnimationFrame(image);
 }
 requestAnimationFrame(image);
 envoyer({ type: "prete" });
 """ + src[b:]
 
-remplace('<div class="astuce">glisser pour tourner</div>', '<div class="astuce">glisser pour tourner · pincer pour zoomer</div>')
+remplace('<div class="astuce">glisser pour tourner</div>', '<div class="astuce">glisser pour se déplacer · pincer pour zoomer</div>')
+remplace("<small>lieux rouverts</small>", "<small>lieux retrouvés</small>")
+# Téléphone : moins de pixels à calculer, gravure moins définie (mémoire et temps de chargement)
+remplace("rendu.setPixelRatio(Math.min(devicePixelRatio, 2));", "rendu.setPixelRatio(Math.min(devicePixelRatio, Math.min(screen.width, screen.height) < 700 ? 1.5 : 2));")
+remplace("const definition = Math.min(innerWidth, innerHeight) < 700 ? 2.2 : 3;", "const definition = Math.min(screen.width, screen.height) < 700 ? 1.6 : 2.4;")
+# Si la carte démarre cachée (taille nulle), elle se redimensionne dès qu'elle devient visible
+remplace("function dimensionner() {", "function dimensionner() {\n  if (!innerWidth || !innerHeight) return;")
 remplace("<title>Plan de Blois 3D · L'Affaire Houdin</title>", "<title>Plan de Blois · L'Affaire Houdin</title>")
 
 out.write_text(src, encoding="utf8")
